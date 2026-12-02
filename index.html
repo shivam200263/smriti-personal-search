@@ -550,10 +550,12 @@ async function render(){
     files.filter(f=>!!f.extractedText).length;
 
   let shown=files.filter(f=>{
-    let projectMatch=
-      selected==='all'||
-      (selected==='none'&&(f.projectId===undefined||f.projectId===null))||
-      Number(f.projectId)===Number(selected);
+    let ids=fileProjects(f).map(Number);
+
+let projectMatch=
+  selected==='all'||
+  (selected==='none'&&ids.length===0)||
+  ids.includes(Number(selected));
 
     let textMatch=!q||
       f.name.toLocaleLowerCase().includes(ql)||
