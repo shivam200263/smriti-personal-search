@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,183 +7,52 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon-192.png">
 <title>Smriti | Personal File Intelligence</title>
-
 <style>
-:root {
-  color-scheme: dark;
-  --bg:#0b1220;
-  --card:#131e30;
-  --ink:#edf2fa;
-  --muted:#a6b4c8;
-  --line:#29384e;
-  --accent:#91adff;
-  --soft:#1b2b4a;
-}
-* { box-sizing:border-box; }
-body {
-  margin:0;
-  background:var(--bg);
-  color:var(--ink);
-  font:15px/1.5 system-ui,sans-serif;
-}
-main {
-  max-width:780px;
-  margin:auto;
-  padding:22px 16px 45px;
-}
-header {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  margin-bottom:20px;
-}
-.brand { font-size:1.8rem;font-weight:850; }
-.muted { color:var(--muted);font-size:.88rem; }
-.pill {
-  padding:6px 12px;
-  border-radius:30px;
-  background:var(--soft);
-  color:var(--accent);
-  font-weight:700;
-  font-size:.75rem;
-}
-.card {
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:18px;
-  padding:17px;
-  margin:14px 0;
-}
-h2 { font-size:1.08rem;margin:0 0 12px; }
-input,select {
-  width:100%;
-  padding:13px;
-  border:1px solid var(--line);
-  border-radius:12px;
-  background:var(--bg);
-  color:var(--ink);
-  font:inherit;
-  min-width:0;
-}
-button,.pick {
-  border:0;
-  border-radius:11px;
-  padding:11px 14px;
-  background:var(--accent);
-  color:#101b35;
-  font-weight:750;
-  cursor:pointer;
-  display:inline-flex;
-  justify-content:center;
-  align-items:center;
-}
-button:disabled { opacity:.55;cursor:wait; }
-.secondary { background:var(--soft);color:var(--accent); }
-.danger { background:#8e3038;color:white; }
-.actions { display:flex;gap:9px;flex-wrap:wrap; }
-.stats {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:8px;
-}
-.stat {
-  padding:12px;
-  border:1px solid var(--line);
-  border-radius:12px;
-  background:var(--bg);
-}
-.stat b { display:block;font-size:1.3rem; }
-.stat span { color:var(--muted);font-size:.75rem; }
-.notice {
-  padding:11px;
-  border-radius:10px;
-  background:var(--bg);
-  color:var(--muted);
-  font-size:.82rem;
-}
-nav {
-  display:flex;
-  gap:7px;
-  overflow:auto;
-  padding:9px 0;
-}
-nav button { white-space:nowrap; }
-.small { padding:8px 10px;font-size:.78rem; }
-.file {
-  display:flex;
-  align-items:flex-start;
-  gap:10px;
-  padding:14px 0;
-  border-bottom:1px solid var(--line);
-}
-.fileicon {
-  width:43px;
-  height:43px;
-  flex-shrink:0;
-  display:grid;
-  place-items:center;
-  background:var(--soft);
-  border-radius:12px;
-  font-size:1.35rem;
-}
-.fileinfo { flex:1;min-width:0; }
-.filename { font-weight:750;overflow-wrap:anywhere; }
-.meta,.snippet { color:var(--muted);font-size:.78rem; }
-.snippet {
-  margin-top:7px;
-  padding:8px;
-  border-radius:8px;
-  background:var(--bg);
-  overflow-wrap:anywhere;
-}
-.filebuttons {
-  width:118px;
-  flex-shrink:0;
-  display:flex;
-  flex-direction:column;
-  gap:6px;
-}
-.filebuttons button,.filebuttons select {
-  width:100%;
-}
-.filebuttons select {
-  font-size:.75rem;
-  padding:8px 5px;
-}
-.empty { padding:20px;text-align:center;color:var(--muted); }
-#picker { position:absolute;width:1px;height:1px;opacity:0; }
-footer { padding:18px 0;color:var(--muted);font-size:.78rem; }
-dialog {
-  width:94%;
-  max-width:680px;
-  max-height:85vh;
-  overflow:auto;
-  border:1px solid var(--line);
-  border-radius:16px;
-  background:var(--card);
-  color:var(--ink);
-  padding:18px;
-}
-dialog::backdrop { background:#000b; }
-pre { white-space:pre-wrap;overflow-wrap:anywhere; }
-.project-form {
-  display:flex;
-  gap:8px;
-}
-.project-form input { flex:1; }
-@media(max-width:450px) {
-  main { padding:15px 12px 35px; }
-  .filebuttons { width:105px; }
-  .file { gap:8px; }
-  .fileicon { width:37px;height:37px; }
-}
+:root{color-scheme:dark;--bg:#0b1220;--card:#131e30;--ink:#edf2fa;--muted:#a6b4c8;--line:#29384e;--accent:#91adff;--soft:#1b2b4a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:780px;margin:auto;padding:22px 16px 45px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.brand{font-size:1.8rem;font-weight:850}
+.muted{color:var(--muted);font-size:.88rem}
+.pill{padding:6px 12px;border-radius:30px;background:var(--soft);color:var(--accent);font-weight:700;font-size:.75rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;margin:14px 0}
+h2{font-size:1.08rem;margin:0 0 12px}
+input,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;min-width:0}
+button,.pick{border:0;border-radius:11px;padding:11px 14px;background:var(--accent);color:#101b35;font-weight:750;cursor:pointer;display:inline-flex;justify-content:center;align-items:center}
+button:disabled{opacity:.55;cursor:wait}
+.secondary{background:var(--soft);color:var(--accent)}
+.danger{background:#8e3038;color:#fff}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.stat b{display:block;font-size:1.3rem}
+.stat span{color:var(--muted);font-size:.75rem}
+.notice{padding:11px;border-radius:10px;background:var(--bg);color:var(--muted);font-size:.82rem}
+nav{display:flex;gap:7px;overflow:auto;padding:9px 0}
+nav button{white-space:nowrap}
+.small{padding:8px 10px;font-size:.78rem}
+.file{display:flex;align-items:flex-start;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+.fileicon{width:43px;height:43px;flex-shrink:0;display:grid;place-items:center;background:var(--soft);border-radius:12px;font-size:1.35rem}
+.fileinfo{flex:1;min-width:0}
+.filename{font-weight:750;overflow-wrap:anywhere}
+.meta,.snippet{color:var(--muted);font-size:.78rem}
+.snippet{margin-top:7px;padding:8px;border-radius:8px;background:var(--bg);overflow-wrap:anywhere}
+.filebuttons{width:118px;flex-shrink:0;display:flex;flex-direction:column;gap:6px}
+.filebuttons button,.filebuttons select{width:100%}
+.empty{padding:20px;text-align:center;color:var(--muted)}
+#picker{position:absolute;width:1px;height:1px;opacity:0}
+footer{padding:18px 0;color:var(--muted);font-size:.78rem}
+dialog{width:94%;max-width:680px;max-height:85vh;overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:18px}
+dialog::backdrop{background:#000b}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.project-form{display:flex;gap:8px}
+.project-form input{flex:1}
+@media(max-width:450px){main{padding:15px 12px 35px}.filebuttons{width:105px}.file{gap:8px}.fileicon{width:37px;height:37px}}
 </style>
 </head>
-
 <body>
 <main>
-
 <header>
   <div>
     <div class="brand">સ્મૃતિ / Smriti</div>
@@ -205,55 +73,34 @@ pre { white-space:pre-wrap;overflow-wrap:anywhere; }
 
 <section class="card">
   <h2>Add files to Smriti</h2>
-  <p class="muted">
-    Import files from your phone. Files are copied into
-    Smriti's private browser database. They are not uploaded.
-  </p>
+  <p class="muted">Import files from your phone. Files are copied into Smriti's private browser database. They are not uploaded.</p>
   <div class="actions">
     <label class="pick" for="picker">＋ Import files</label>
     <button class="secondary" id="refresh">Refresh</button>
   </div>
   <input id="picker" type="file" multiple>
-  <p class="notice">
-    Original phone files are not moved or deleted.
-    Keep backups of important files.
-  </p>
+  <p class="notice">Original phone files are not moved or deleted. Keep backups of important files.</p>
 </section>
 
 <section class="card">
   <h2>Research projects</h2>
-  <p class="muted">
-    Create a project for a subject, exam or research topic.
-    Assign your existing documents to it.
-  </p>
-
+  <p class="muted">Create a project for a subject, exam or research topic. Assign your existing documents to it.</p>
   <div class="project-form">
     <input id="projectName" placeholder="e.g. UPSC Research">
     <button id="createProject">＋ Create</button>
   </div>
-
-  <p class="muted" id="projectStatus">
-    Your projects are stored locally in this browser.
-  </p>
+  <p class="muted" id="projectStatus">Your projects are stored locally in this browser.</p>
 </section>
 
 <section class="card">
   <h2>Find your files</h2>
-
-  <input id="search" type="search"
-    placeholder="Search filename or document contents...">
-
-  <p class="muted">
-    Search indexed PDF and text documents in Hindi and English.
-    Example: UIDAI, resume, November, wedding.
-  </p>
-
+  <input id="search" type="search" placeholder="Search filename or document contents...">
+  <p class="muted">Search indexed PDF and text documents in Hindi and English. Example: UIDAI, resume, November, wedding.</p>
   <label class="muted" for="projectFilter">Show files from</label>
   <select id="projectFilter">
     <option value="all">All projects and files</option>
     <option value="none">Unassigned files</option>
   </select>
-
   <nav>
     <button class="secondary small filter" data-filter="all">All</button>
     <button class="secondary small filter" data-filter="document">Documents</button>
@@ -261,23 +108,13 @@ pre { white-space:pre-wrap;overflow-wrap:anywhere; }
     <button class="secondary small filter" data-filter="audio">Audio</button>
     <button class="secondary small filter" data-filter="other">Other</button>
   </nav>
-
-  <div id="files">
-    <div class="empty">Your library is empty.</div>
-  </div>
+  <div id="files"><div class="empty">Your library is empty.</div></div>
 </section>
 
 <section class="card">
   <h2>Document intelligence</h2>
-  <p class="muted">
-    Index text-based PDFs and TXT, MD, CSV, JSON, HTML or XML files.
-    Search for words appearing inside those documents.
-  </p>
-  <p class="notice">
-    Scanned PDF OCR, image recognition, voice search,
-    conversational AI and LLM integration are future features.
-    They are not active yet.
-  </p>
+  <p class="muted">Index text-based PDFs and TXT, MD, CSV, JSON, HTML or XML files. Search for words appearing inside those documents.</p>
+  <p class="notice">Scanned PDF OCR, image recognition, voice search, conversational AI and LLM integration are future features. They are not active yet.</p>
 </section>
 
 <section class="card">
@@ -293,240 +130,121 @@ pre { white-space:pre-wrap;overflow-wrap:anywhere; }
   </ul>
 </section>
 
-<footer>Smriti v0.4 | Open Source | Local First</footer>
+<footer>Smriti v0.5 | Open Source | Local First</footer>
 </main>
 
 <dialog id="preview">
   <h2 id="previewTitle">File preview</h2>
   <div id="previewBody"></div>
-  <form method="dialog">
-    <button class="secondary">Close</button>
-  </form>
+  <form method="dialog"><button class="secondary">Close</button></form>
 </dialog>
 
 <script>
 const DB='smriti-local-library';
 const STORE='files';
 const PROJECTS='projects';
-
-let db;
-let projects=[];
-let activeFilter='all';
-let pdfjsPromise;
-
+let db,projects=[],activeFilter='all',pdfjsPromise;
 const $=id=>document.getElementById(id);
+const norm=s=>(s||'').normalize('NFC');
 
 function openDB(){
   return new Promise((resolve,reject)=>{
-    // Version 2 adds a projects store without deleting existing files.
     const r=indexedDB.open(DB,2);
-
     r.onupgradeneeded=()=>{
       const d=r.result;
-
       if(!d.objectStoreNames.contains(STORE)){
-        const s=d.createObjectStore(STORE,{
-          keyPath:'id',
-          autoIncrement:true
-        });
+        const s=d.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});
         s.createIndex('name','name');
       }
-
       if(!d.objectStoreNames.contains(PROJECTS)){
-        d.createObjectStore(PROJECTS,{
-          keyPath:'id',
-          autoIncrement:true
-        });
+        d.createObjectStore(PROJECTS,{keyPath:'id',autoIncrement:true});
       }
     };
-
     r.onsuccess=()=>resolve(r.result);
     r.onerror=()=>reject(r.error);
   });
 }
-
-function store(mode='readonly'){
-  return db.transaction(STORE,mode).objectStore(STORE);
-}
-
-function projectStore(mode='readonly'){
-  return db.transaction(PROJECTS,mode).objectStore(PROJECTS);
-}
-
-function allFiles(){
+const store=(m='readonly')=>db.transaction(STORE,m).objectStore(STORE);
+const projectStore=(m='readonly')=>db.transaction(PROJECTS,m).objectStore(PROJECTS);
+function req(r){
   return new Promise((resolve,reject)=>{
-    const r=store().getAll();
     r.onsuccess=()=>resolve(r.result);
     r.onerror=()=>reject(r.error);
   });
 }
-
-function allProjects(){
-  return new Promise((resolve,reject)=>{
-    const r=projectStore().getAll();
-    r.onsuccess=()=>resolve(r.result);
-    r.onerror=()=>reject(r.error);
-  });
-}
-
-function put(f){
-  return new Promise((resolve,reject)=>{
-    const r=store('readwrite').put(f);
-    r.onsuccess=resolve;
-    r.onerror=()=>reject(r.error);
-  });
-}
-
-function add(f){
-  return new Promise((resolve,reject)=>{
-    const r=store('readwrite').add(f);
-    r.onsuccess=resolve;
-    r.onerror=()=>reject(r.error);
-  });
-}
-
-function addProject(p){
-  return new Promise((resolve,reject)=>{
-    const r=projectStore('readwrite').add(p);
-    r.onsuccess=resolve;
-    r.onerror=()=>reject(r.error);
-  });
-}
-
-function remove(id){
-  return new Promise((resolve,reject)=>{
-    const r=store('readwrite').delete(id);
-    r.onsuccess=resolve;
-    r.onerror=()=>reject(r.error);
-  });
-}
+const allFiles=()=>req(store().getAll());
+const allProjects=()=>req(projectStore().getAll());
+const put=f=>req(store('readwrite').put(f));
+const add=f=>req(store('readwrite').add(f));
+const addProject=p=>req(projectStore('readwrite').add(p));
+const remove=id=>req(store('readwrite').delete(id));
 
 function fmt(n){
   if(n<1024)return n+' B';
   if(n<1048576)return (n/1024).toFixed(1)+' KB';
   return (n/1048576).toFixed(2)+' MB';
 }
-
 function cat(f){
-  let t=(f.type||'').toLowerCase();
-  let n=f.name.toLowerCase();
-
-  if(t.startsWith('image/')||
-    /\.(jpg|jpeg|png|gif|webp|heic)$/.test(n))
-    return 'image';
-
-  if(t.startsWith('audio/')||
-    /\.(mp3|wav|m4a|ogg)$/.test(n))
-    return 'audio';
-
-  if(t.includes('pdf')||
-    /\.(pdf|doc|docx|txt|rtf|odt)$/.test(n))
-    return 'document';
-
+  let t=(f.type||'').toLowerCase(),n=f.name.toLowerCase();
+  if(t.startsWith('image/')||/\.(jpg|jpeg|png|gif|webp|heic)$/.test(n))return 'image';
+  if(t.startsWith('audio/')||/\.(mp3|wav|m4a|ogg)$/.test(n))return 'audio';
+  if(t.includes('pdf')||/\.(pdf|doc|docx|txt|rtf|odt)$/.test(n))return 'document';
   return 'other';
 }
-
-function ico(c){
-  return c==='image'?'🖼️':
-    c==='audio'?'🎧':
-    c==='document'?'📄':'📦';
-}
+const ico=c=>c==='image'?'🖼️':c==='audio'?'🎧':c==='document'?'📄':'📦';
 
 function fileProjects(f){
-  return Array.isArray(f.projectIds)
-    ?f.projectIds
-    :(f.projectId==null?[]:[f.projectId]);
+  return Array.isArray(f.projectIds)?f.projectIds:(f.projectId==null?[]:[f.projectId]);
 }
-
 function projectNames(f){
   let names=fileProjects(f)
     .map(id=>projects.find(p=>p.id===Number(id)))
-    .filter(Boolean)
-    .map(p=>p.name);
-
+    .filter(Boolean).map(p=>p.name);
   return names.length?names.join(', '):'Unassigned';
 }
-
 function excerpt(t,q){
+  t=norm(t);q=norm(q);
   let i=t.toLocaleLowerCase().indexOf(q.toLocaleLowerCase());
   if(i<0)return '';
-
-  let before=t.slice(0,i);
-  let matches=[...before.matchAll(/\[Page\s+(\d+)\]/g)];
+  let matches=[...t.slice(0,i).matchAll(/\[Page\s+(\d+)\]/g)];
   let page=matches.length?matches[matches.length-1][1]:null;
-
-  let snippet=t.slice(
-    Math.max(0,i-65),
-    Math.min(t.length,i+q.length+120)
-  ).replace(/\s+/g,' ');
-
+  let snippet=t.slice(Math.max(0,i-65),Math.min(t.length,i+q.length+120)).replace(/\s+/g,' ');
   return (page?'Page '+page+' · ':'')+'…'+snippet+'…';
 }
 
 async function loadProjects(){
   projects=await allProjects();
-
   const filter=$('projectFilter');
   const old=filter.value;
-
   filter.replaceChildren();
-
-  const all=document.createElement('option');
-  all.value='all';
-  all.textContent='All projects and files';
-  filter.append(all);
-
-  const none=document.createElement('option');
-  none.value='none';
-  none.textContent='Unassigned files';
-  filter.append(none);
-
-  for(const p of projects){
-    const o=document.createElement('option');
-    o.value=String(p.id);
-    o.textContent=p.name;
-    filter.append(o);
-  }
-
-  if([...filter.options].some(o=>o.value===old)){
-    filter.value=old;
-  }
+  const mk=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;filter.append(o);};
+  mk('all','All projects and files');
+  mk('none','Unassigned files');
+  for(const p of projects)mk(String(p.id),p.name);
+  if([...filter.options].some(o=>o.value===old))filter.value=old;
 }
 
 async function createNewProject(){
   const name=$('projectName').value.trim();
-
-  if(!name){
-    $('projectStatus').textContent='Enter a project name first.';
-    return;
-  }
-
+  if(!name){$('projectStatus').textContent='Enter a project name first.';return;}
   if(projects.some(p=>p.name.toLowerCase()===name.toLowerCase())){
-    $('projectStatus').textContent='This project already exists.';
-    return;
+    $('projectStatus').textContent='This project already exists.';return;
   }
-
   try{
-    await addProject({
-      name,
-      created:Date.now()
-    });
-
+    await addProject({name,created:Date.now()});
     $('projectName').value='';
     await loadProjects();
     $('projectFilter').value='all';
     $('projectStatus').textContent='Project created: '+name;
     await render();
-
   }catch(e){
     $('projectStatus').textContent='Could not create project: '+e.message;
   }
 }
 
- async function assignProjects(f,values){
+async function assignProjects(f,values){
   f.projectIds=values.map(Number);
   f.projectId=f.projectIds.length?f.projectIds[0]:null;
-
   try{
     await put(f);
     $('status').textContent='Research associations updated.';
@@ -538,32 +256,22 @@ async function createNewProject(){
 
 async function render(){
   let files=await allFiles();
-  let q=$('search').value.trim();
+  let q=norm($('search').value.trim());
   let ql=q.toLocaleLowerCase();
   let selected=$('projectFilter').value;
 
   $('totalCount').textContent=files.length;
-  $('totalSize').textContent=fmt(
-    files.reduce((a,f)=>a+f.size,0)
-  );
-  $('indexedCount').textContent=
-    files.filter(f=>!!f.extractedText).length;
+  $('totalSize').textContent=fmt(files.reduce((a,f)=>a+f.size,0));
+  $('indexedCount').textContent=files.filter(f=>!!f.extractedText).length;
 
   let shown=files.filter(f=>{
     let ids=fileProjects(f).map(Number);
-
-let projectMatch=
-  selected==='all'||
-  (selected==='none'&&ids.length===0)||
-  ids.includes(Number(selected));
-
+    let projectMatch=selected==='all'||(selected==='none'&&ids.length===0)||ids.includes(Number(selected));
     let textMatch=!q||
-      f.name.toLocaleLowerCase().includes(ql)||
+      norm(f.name).toLocaleLowerCase().includes(ql)||
       (f.type||'').toLocaleLowerCase().includes(ql)||
-      (f.extractedText||'').toLocaleLowerCase().includes(ql);
-
-    return projectMatch&&textMatch&&
-      (activeFilter==='all'||cat(f)===activeFilter);
+      norm(f.extractedText).toLocaleLowerCase().includes(ql);
+    return projectMatch&&textMatch&&(activeFilter==='all'||cat(f)===activeFilter);
   });
 
   let host=$('files');
@@ -572,9 +280,7 @@ let projectMatch=
   if(!shown.length){
     let e=document.createElement('div');
     e.className='empty';
-    e.textContent=files.length?
-      'No matching files in this selection.':
-      'Your library is empty.';
+    e.textContent=files.length?'No matching files in this selection.':'Your library is empty.';
     host.append(e);
     return;
   }
@@ -596,15 +302,13 @@ let projectMatch=
 
     let m=document.createElement('div');
     m.className='meta';
-    m.textContent=
-      `${fmt(f.size)} · ${f.type||'Unknown type'} · `+
-      `${new Date(f.added).toLocaleDateString()}`+
-      `${f.extractedText?' · Text indexed':''}`;
+    m.textContent=`${fmt(f.size)} · ${f.type||'Unknown type'} · ${new Date(f.added).toLocaleDateString()}${f.extractedText?' · Text indexed':''}`;
 
     let projectLabel=document.createElement('div');
-projectLabel.className='meta';
-projectLabel.textContent='Research associations: '+projectNames(f);
-info.append(nm,m,projectLabel);
+    projectLabel.className='meta';
+    projectLabel.textContent='Research associations: '+projectNames(f);
+    info.append(nm,m,projectLabel);
+
     if(q&&f.extractedText){
       let s=excerpt(f.extractedText,q);
       if(s){
@@ -622,79 +326,62 @@ info.append(nm,m,projectLabel);
     open.className='secondary small';
     open.textContent='Open';
     open.onclick=()=>preview(f);
+    b.append(open);
 
-    let canIndex =
-  f.type==='application/pdf' ||
-  /\.pdf$/i.test(f.name) ||
-  (f.type||'').startsWith('text/') ||
-  /\.(txt|md|csv|json|html|xml)$/i.test(f.name);
+    let canIndex=
+      f.type==='application/pdf'||
+      /\.pdf$/i.test(f.name)||
+      (f.type||'').startsWith('text/')||
+      /\.(txt|md|csv|json|html|xml)$/i.test(f.name);
 
-if(canIndex){
-  let ix=document.createElement('button');
-  ix.className='secondary small';
-  ix.textContent=f.extractedText?'Re-index':'Index text';
-  ix.onclick=()=>indexText(f,ix);
-  b.append(ix);
-}
-let assoc=document.createElement('details');
+    if(canIndex){
+      let ix=document.createElement('button');
+      ix.className='secondary small';
+      ix.textContent=f.extractedText?'Re-index':'Index text';
+      ix.onclick=()=>indexText(f,ix);
+      b.append(ix);
+    }
 
-let summary=document.createElement('summary');
-summary.textContent='Manage research associations';
-summary.style.cursor='pointer';
-summary.style.color='var(--accent)';
-summary.style.marginTop='8px';
-assoc.append(summary);
+    let assoc=document.createElement('details');
+    let summary=document.createElement('summary');
+    summary.textContent='Manage research associations';
+    summary.style.cssText='cursor:pointer;color:var(--accent);margin-top:8px';
+    assoc.append(summary);
 
-let checks=document.createElement('div');
-checks.style.padding='8px';
-
-for(const p of projects){
-  let label=document.createElement('label');
-  label.style.display='flex';
-  label.style.alignItems='center';
-  label.style.gap='8px';
-  label.style.margin='7px 0';
-
-  let check=document.createElement('input');
-  check.type='checkbox';
-  check.value=String(p.id);
-  check.checked=fileProjects(f).some(
-    id=>Number(id)===Number(p.id)
-  );
-  check.style.width='auto';
-
-  label.append(check,document.createTextNode(p.name));
-  checks.append(label);
-}
-
-let saveAssoc=document.createElement('button');
-saveAssoc.className='secondary small';
-saveAssoc.textContent='Save associations';
-saveAssoc.onclick=()=>{
-  let selected=[...checks.querySelectorAll(
-    'input[type="checkbox"]:checked'
-  )].map(x=>x.value);
-
-  assignProjects(f,selected);
-};
-
-assoc.append(checks,saveAssoc);
-info.append(assoc);
+    let checks=document.createElement('div');
+    checks.style.padding='8px';
+    for(const p of projects){
+      let label=document.createElement('label');
+      label.style.cssText='display:flex;align-items:center;gap:8px;margin:7px 0';
+      let check=document.createElement('input');
+      check.type='checkbox';
+      check.value=String(p.id);
+      check.checked=fileProjects(f).some(id=>Number(id)===Number(p.id));
+      check.style.width='auto';
+      label.append(check,document.createTextNode(p.name));
+      checks.append(label);
+    }
+    let saveAssoc=document.createElement('button');
+    saveAssoc.className='secondary small';
+    saveAssoc.textContent='Save associations';
+    saveAssoc.onclick=()=>{
+      let sel=[...checks.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);
+      assignProjects(f,sel);
+    };
+    assoc.append(checks,saveAssoc);
+    info.append(assoc);
 
     let del=document.createElement('button');
     del.className='danger small';
     del.textContent='Delete';
-
     del.onclick=async()=>{
-      if(confirm(
-        `Remove ${f.name} from Smriti? The original phone file will not be deleted.`
-      )){
+      if(confirm(`Remove ${f.name} from Smriti? The original phone file will not be deleted.`)){
         await remove(f.id);
         await render();
       }
     };
+    b.append(del);
 
-b.append(open,ix,del);
     row.append(i,info,b);
     host.append(row);
   }
@@ -702,124 +389,68 @@ b.append(open,ix,del);
 
 async function pdfLib(){
   if(pdfjsPromise)return pdfjsPromise;
-
   pdfjsPromise=new Promise((resolve,reject)=>{
-    if(window.pdfjsLib){
-      resolve(window.pdfjsLib);
-      return;
-    }
-
+    if(window.pdfjsLib){resolve(window.pdfjsLib);return;}
     let s=document.createElement('script');
     s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-
     s.onload=()=>{
-      if(!window.pdfjsLib){
-        reject(Error('PDF.js did not load'));
-        return;
-      }
-
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc=
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
+      if(!window.pdfjsLib){reject(Error('PDF.js did not load'));return;}
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       resolve(window.pdfjsLib);
     };
-
-    s.onerror=()=>reject(
-      Error('Could not load PDF.js. Connect to the internet and retry.')
-    );
-
+    s.onerror=()=>{pdfjsPromise=null;reject(Error('Could not load PDF.js. Connect to the internet and retry.'));};
     document.head.append(s);
   });
-
   return pdfjsPromise;
 }
 
 async function extractPdf(blob){
   let lib=await pdfLib();
-
-  let pdf=await lib.getDocument({
-    data:await blob.arrayBuffer()
-  }).promise;
-
-  let parts=[];
-  let count=0;
-  let processed=0;
+  let pdf=await lib.getDocument({data:await blob.arrayBuffer()}).promise;
+  let parts=[],count=0,processed=0;
   let limit=Math.min(pdf.numPages,100);
 
   for(let p=1;p<=limit;p++){
     let page=await pdf.getPage(p);
     let c=await page.getTextContent();
-    let line=c.items.map(x=>x.str||'').join(' ');
-
+    // Join without extra spaces (fixes split Hindi letters), keep line breaks.
+    let line=norm(c.items.map(x=>(x.str||'')+(x.hasEOL?'\n':'')).join('')).trim();
     if(line){
       parts.push(`\n[Page ${p}]\n${line}`);
       count+=line.length;
     }
-
     processed=p;
     if(count>=1500000)break;
   }
-
-  return {
-    text:parts.join('\n').slice(0,1500000),
-    pages:pdf.numPages,
-    processed
-  };
+  return {text:parts.join('\n').slice(0,1500000),pages:pdf.numPages,processed};
 }
 
 async function indexText(f,btn){
   let old=btn.textContent;
   btn.disabled=true;
   btn.textContent='Indexing…';
-
-  $('status').textContent=
-    'Extracting '+f.name+' locally. Keep this page open.';
-
+  $('status').textContent='Extracting '+f.name+' locally. Keep this page open.';
   try{
     let text='';
-
-    if(f.type==='application/pdf'||
-      f.name.toLowerCase().endsWith('.pdf')){
-
+    if(f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf')){
       let r=await extractPdf(f.blob);
       text=r.text;
-
-      $('status').textContent=
-        `Processed ${r.processed} of ${r.pages} PDF pages.`;
-
-    }else if(
-      (f.type||'').startsWith('text/')||
-      /\.(txt|md|csv|json|html|xml)$/i.test(f.name)
-    ){
-
-      if(f.size>1000000)
-        throw Error('Text file exceeds the 1 MB limit.');
-
-      text=(await f.blob.text()).slice(0,1500000);
-
+      $('status').textContent=`Processed ${r.processed} of ${r.pages} PDF pages.`;
+    }else if((f.type||'').startsWith('text/')||/\.(txt|md|csv|json|html|xml)$/i.test(f.name)){
+      if(f.size>1000000)throw Error('Text file exceeds the 1 MB limit.');
+      text=norm(await f.blob.text()).slice(0,1500000);
     }else{
-      throw Error(
-        'This version indexes text-based PDFs and TXT/MD/CSV/JSON/HTML/XML files only.'
-      );
+      throw Error('This version indexes text-based PDFs and TXT/MD/CSV/JSON/HTML/XML files only.');
     }
-
     if(!text.trim()){
-      throw Error(
-        'No selectable text found. This may be a scanned PDF. OCR is not available yet.'
-      );
+      throw Error('No selectable text found. This may be a scanned PDF. OCR is not available yet.');
     }
-
     f.extractedText=text;
     f.indexedAt=Date.now();
-
     await put(f);
-
-    $('status').textContent=
-      'Text indexed locally. Search words from inside this document.';
-
+    $('status').textContent='Text indexed locally. Search words from inside this document.';
   }catch(e){
     $('status').textContent='Indexing failed: '+e.message;
-
   }finally{
     btn.disabled=false;
     btn.textContent=old;
@@ -829,34 +460,24 @@ async function indexText(f,btn){
 
 async function preview(f){
   $('previewTitle').textContent=f.name;
-
   let body=$('previewBody');
   body.replaceChildren();
-
   let url=URL.createObjectURL(f.blob);
 
   if((f.type||'').startsWith('image/')){
     let im=document.createElement('img');
     im.src=url;
-    im.style='max-width:100%;max-height:60vh';
+    im.style.cssText='max-width:100%;max-height:60vh';
     body.append(im);
-
-  }else if(
-    f.type==='application/pdf'||
-    f.name.toLowerCase().endsWith('.pdf')
-  ){
+  }else if(f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf')){
     let a=document.createElement('a');
-    a.href=url;
-    a.target='_blank';
-    a.rel='noopener';
+    a.href=url;a.target='_blank';a.rel='noopener';
     a.textContent='Open PDF in browser';
     body.append(a);
-
   }else if((f.type||'').startsWith('text/')){
     let p=document.createElement('pre');
     p.textContent=await f.blob.text();
     body.append(p);
-
   }else{
     let p=document.createElement('p');
     p.textContent='Preview is not available for this file type.';
@@ -866,36 +487,23 @@ async function preview(f){
   if(f.extractedText){
     let h=document.createElement('h3');
     h.textContent='Extracted text preview';
-
     let p=document.createElement('pre');
     p.textContent=f.extractedText.slice(0,4000);
-
     body.append(h,p);
   }
-
   $('preview').showModal();
 }
 
 $('picker').onchange=async e=>{
   let n=0;
-
   for(let f of [...e.target.files]){
     try{
-      await add({
-        name:f.name,
-        type:f.type||'',
-        size:f.size,
-        added:Date.now(),
-        blob:f,
-        projectId:null
-      });
+      await add({name:f.name,type:f.type||'',size:f.size,added:Date.now(),blob:f,projectId:null});
       n++;
     }catch(err){
-      $('status').textContent=
-        'Could not store '+f.name+'. Storage may be full.';
+      $('status').textContent='Could not store '+f.name+'. Storage may be full.';
     }
   }
-
   e.target.value='';
   $('status').textContent=`Imported ${n} file(s) locally.`;
   await render();
@@ -904,18 +512,10 @@ $('picker').onchange=async e=>{
 $('search').oninput=render;
 $('projectFilter').onchange=render;
 $('createProject').onclick=createNewProject;
-
-$('projectName').addEventListener('keydown',e=>{
-  if(e.key==='Enter')createNewProject();
-});
-
+$('projectName').addEventListener('keydown',e=>{if(e.key==='Enter')createNewProject();});
 document.querySelectorAll('.filter').forEach(b=>{
-  b.onclick=()=>{
-    activeFilter=b.dataset.filter;
-    render();
-  };
+  b.onclick=()=>{activeFilter=b.dataset.filter;render();};
 });
-
 $('refresh').onclick=render;
 
 (async()=>{
@@ -923,17 +523,13 @@ $('refresh').onclick=render;
     db=await openDB();
     await loadProjects();
     await render();
-
-    $('status').textContent=
-      'Local library ready. Existing imported files are preserved.';
-
+    $('status').textContent='Local library ready. Existing imported files are preserved.';
   }catch(e){
-    $('status').textContent=
-      'Could not open local library database: '+e.message;
+    $('status').textContent='Could not open local library database: '+e.message;
   }
 })();
 
-if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 </script>
