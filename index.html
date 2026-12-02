@@ -636,24 +636,50 @@ if(canIndex){
   ix.onclick=()=>indexText(f,ix);
   b.append(ix);
 }
+let assoc=document.createElement('details');
 
-    let assign=document.createElement('select');
-    assign.setAttribute('aria-label','Assign file to project');
+let summary=document.createElement('summary');
+summary.textContent='Manage research associations';
+summary.style.cursor='pointer';
+summary.style.color='var(--accent)';
+summary.style.marginTop='8px';
+assoc.append(summary);
 
-    let unassigned=document.createElement('option');
-    unassigned.value='';
-    unassigned.textContent='No project';
-    assign.append(unassigned);
+let checks=document.createElement('div');
+checks.style.padding='8px';
 
-    for(const p of projects){
-      let o=document.createElement('option');
-      o.value=String(p.id);
-      o.textContent=p.name;
-      assign.append(o);
-    }
+for(const p of projects){
+  let label=document.createElement('label');
+  label.style.display='flex';
+  label.style.alignItems='center';
+  label.style.gap='8px';
+  label.style.margin='7px 0';
 
-    assign.value=f.projectId==null?'':String(f.projectId);
-    assign.onchange=()=>assignProject(f,assign.value);
+  let check=document.createElement('input');
+  check.type='checkbox';
+  check.value=String(p.id);
+  check.checked=fileProjects(f).some(
+    id=>Number(id)===Number(p.id)
+  );
+  check.style.width='auto';
+
+  label.append(check,document.createTextNode(p.name));
+  checks.append(label);
+}
+
+let saveAssoc=document.createElement('button');
+saveAssoc.className='secondary small';
+saveAssoc.textContent='Save associations';
+saveAssoc.onclick=()=>{
+  let selected=[...checks.querySelectorAll(
+    'input[type="checkbox"]:checked'
+  )].map(x=>x.value);
+
+  assignProjects(f,selected);
+};
+
+assoc.append(checks,saveAssoc);
+info.append(assoc);
 
     let del=document.createElement('button');
     del.className='danger small';
