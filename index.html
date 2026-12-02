@@ -602,11 +602,9 @@ let projectMatch=
       `${f.extractedText?' · Text indexed':''}`;
 
     let projectLabel=document.createElement('div');
-    projectLabel.className='meta';
-    projectLabel.textContent='Project: '+projectName(f.projectId);
-
-    info.append(nm,m,projectLabel);
-
+projectLabel.className='meta';
+projectLabel.textContent='Research associations: '+projectNames(f);
+info.append(nm,m,projectLabel);
     if(q&&f.extractedText){
       let s=excerpt(f.extractedText,q);
       if(s){
