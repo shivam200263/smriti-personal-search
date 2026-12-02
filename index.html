@@ -432,10 +432,19 @@ function ico(c){
     c==='document'?'📄':'📦';
 }
 
-function projectName(id){
-  if(id===undefined||id===null)return 'Unassigned';
-  let p=projects.find(x=>x.id===Number(id));
-  return p?p.name:'Unassigned';
+function fileProjects(f){
+  return Array.isArray(f.projectIds)
+    ?f.projectIds
+    :(f.projectId==null?[]:[f.projectId]);
+}
+
+function projectNames(f){
+  let names=fileProjects(f)
+    .map(id=>projects.find(p=>p.id===Number(id)))
+    .filter(Boolean)
+    .map(p=>p.name);
+
+  return names.length?names.join(', '):'Unassigned';
 }
 
 function excerpt(t,q){
@@ -514,16 +523,16 @@ async function createNewProject(){
   }
 }
 
-async function assignProject(f,value){
-  f.projectId=value===''?null:Number(value);
+ async function assignProjects(f,values){
+  f.projectIds=values.map(Number);
+  f.projectId=f.projectIds.length?f.projectIds[0]:null;
 
   try{
     await put(f);
-    $('status').textContent=
-      'File assigned to '+projectName(f.projectId)+'.';
+    $('status').textContent='Research associations updated.';
     await render();
   }catch(e){
-    $('status').textContent='Could not assign project: '+e.message;
+    $('status').textContent='Could not update associations: '+e.message;
   }
 }
 
