@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172554">
+<meta name="description" content="Smriti, a privacy-first personal file manager.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<title>Smriti | Files</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f6fb;--card:#fff;--ink:#182238;--muted:#64748b;--line:#dce3ed;--accent:#315fdb;--soft:#eaf0ff}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#131e30;--ink:#edf2fa;--muted:#a6b4c8;--line:#29384e;--accent:#91adff;--soft:#1b2b4a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:780px;margin:auto;padding:22px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.brand{font-size:1.65rem;font-weight:800;letter-spacing:-.04em}.sub{color:var(--muted);font-size:.84rem}
+.pill{font-size:.75rem;padding:5px 9px;border-radius:99px;background:var(--soft);color:var(--accent);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin:13px 0}
+h2{font-size:1rem;margin:0 0 10px}p{margin:7px 0}.muted{color:var(--muted);font-size:.87rem}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);font:inherit}
+button,.pick{border:0;border-radius:11px;padding:11px 14px;background:var(--accent);color:white;font-weight:700;font-size:.9rem;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--accent)}button.danger{background:#9d3030}
+.actions{display:flex;gap:9px;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}.stat b{display:block;font-size:1.2rem}.stat span{font-size:.75rem;color:var(--muted)}
+.file{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.file:last-child{border:0}
+.fileicon{width:40px;height:40px;border-radius:11px;background:var(--soft);display:grid;place-items:center;font-size:1.2rem;flex-shrink:0}
+.fileinfo{min-width:0;flex:1}.filename{font-weight:650;overflow-wrap:anywhere}.meta{font-size:.77rem;color:var(--muted)}
+.filebuttons{display:flex;gap:5px}.small{padding:7px 9px;font-size:.78rem}
+#picker{position:absolute;width:1px;height:1px;opacity:0}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+.notice{background:var(--bg);border:1px solid var(--line);padding:10px;border-radius:10px;color:var(--muted);font-size:.82rem}
+nav{display:flex;gap:8px;overflow:auto;padding:4px 0 10px}nav button{white-space:nowrap}
+footer{color:var(--muted);font-size:.78rem;padding:15px 2px}
+dialog{width:min(94%,680px);max-height:85vh;overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:18px}
+dialog::backdrop{background:#0009}pre{white-space:pre-wrap;overflow-wrap:anywhere;font: .9rem/1.5 ui-monospace,monospace}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="brand">સ્મૃતિ / Smriti</div><div class="sub">Your files. Your language. Your memory.</div></div><span class="pill">LOCAL LIBRARY</span></header>
+
+<section class="card">
+<h2>Your library</h2>
+<div class="stats">
+ <div class="stat"><b id="totalCount">0</b><span>Files</span></div>
+ <div class="stat"><b id="totalSize">0 B</b><span>Stored size</span></div>
+ <div class="stat"><b id="typeCount">0</b><span>File types</span></div>
+</div>
+<p class="muted" id="status" role="status">Files you import are stored in this browser on this device.</p>
+</section>
+
+<section class="card">
+<h2>Add files to Smriti</h2>
+<p class="muted">Choose files from your phone. Smriti copies them into its private browser database. It does not upload them.</p>
+<div class="actions">
+<label class="pick" for="picker">＋ Import files</label>
+<button class="secondary" id="refresh">Refresh library</button>
+</div>
+<input id="picker" type="file" multiple>
+<p class="notice">This creates a copy inside Smriti. It does not move or delete the original phone files. Browser storage can be cleared by Android or Chrome, so keep backups.</p>
+</section>
+
+<section class="card">
+<h2>Find your files</h2>
+<input id="search" type="search" placeholder="Search filenames, e.g. resume, UIDAI, wedding">
+<nav>
+<button class="secondary small filter" data-filter="all">All</button>
+<button class="secondary small filter" data-filter="document">Documents</button>
+<button class="secondary small filter" data-filter="image">Images</button>
+<button class="secondary small filter" data-filter="audio">Audio</button>
+<button class="secondary small filter" data-filter="other">Other</button>
+</nav>
+<div id="files"><div class="empty">Your library is empty. Import a few test files to begin.</div></div>
+</section>
+
+<section class="card">
+<h2>Privacy and limitations</h2>
+<ul class="muted">
+<li>Imported files remain in this browser's local storage unless you explicitly export or share them.</li>
+<li>No AI service or cloud upload is connected in this version.</li>
+<li>Smriti cannot silently scan all phone storage. You must select files through Android's file picker.</li>
+<li>Uninstalling the PWA or clearing browser site data may delete its local library. Keep originals and backups.</li>
+</ul>
+</section>
+<footer>Smriti prototype · Open source · Local-first · AI and content indexing are planned for later versions.</footer>
+</main>
+
+<dialog id="preview">
+<h2 id="previewTitle">File preview</h2>
+<div id="previewBody"></div>
+<form method="dialog" style="margin-top:14px"><button class="secondary">Close</button></form>
+</dialog>
+
+<script>
+const DB='smriti-local-library', STORE='files';
+let db, activeFilter='all', currentFiles=[];
+const $=id=>document.getElementById(id);
+function openDB(){return new Promise((resolve,reject)=>{
+ const req=indexedDB.open(DB,1);
+ req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE)){const s=d.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});s.createIndex('name','name');}};
+ req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+});}
+function tx(mode='readonly'){return db.transaction(STORE,mode).objectStore(STORE);}
+function allFiles(){return new Promise((resolve,reject)=>{const r=tx().getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+function addFile(record){return new Promise((resolve,reject)=>{const r=tx('readwrite').add(record);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+function deleteFile(id){return new Promise((resolve,reject)=>{const r=tx('readwrite').delete(id);r.onsuccess=resolve;r.onerror=()=>reject(r.error);});}
+function size(n){if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';return (n/1048576).toFixed(2)+' MB';}
+function category(f){const t=(f.type||'').toLowerCase(),n=f.name.toLowerCase();if(t.startsWith('image/')||/\.(jpg|jpeg|png|gif|webp|heic)$/.test(n))return'image';if(t.startsWith('audio/')||/\.(mp3|wav|m4a|ogg)$/.test(n))return'audio';if(t.includes('pdf')||t.includes('word')||/\.(pdf|doc|docx|txt|rtf|odt)$/.test(n))return'document';return'other';}
+function icon(c){return c==='image'?'🖼️':c==='audio'?'🎧':c==='document'?'📄':'📦';}
+async function render(){
+ currentFiles=await allFiles();const q=$('search').value.trim().toLowerCase();
+ const filtered=currentFiles.filter(f=>(activeFilter==='all'||category(f)===activeFilter)&&(!q||f.name.toLowerCase().includes(q)||f.type.toLowerCase().includes(q)));
+ $('totalCount').textContent=currentFiles.length;
+ $('totalSize').textContent=size(currentFiles.reduce((a,f)=>a+f.size,0));
+ $('typeCount').textContent=new Set(currentFiles.map(f=>category(f))).size;
+ const host=$('files');host.replaceChildren();
+ if(!filtered.length){const e=document.createElement('div');e.className='empty';e.textContent=currentFiles.length?'No matching files.':'Your library is empty. Import a few test files to begin.';host.append(e);return;}
+ for(const f of filtered){
+  const row=document.createElement('div');row.className='file';
+  const ico=document.createElement('div');ico.className='fileicon';ico.textContent=icon(category(f));
+  const info=document.createElement('div');info.className='fileinfo';
+  const name=document.createElement('div');name.className='filename';name.textContent=f.name;
+  const meta=document.createElement('div');meta.className='meta';meta.textContent=`${size(f.size)} · ${f.type||'Unknown type'} · ${new Date(f.added).toLocaleDateString()}`;
+  info.append(name,meta);
+  const buttons=document.createElement('div');buttons.className='filebuttons';
+  const view=document.createElement('button');view.className='secondary small';view.textContent='Open';view.onclick=()=>previewFile(f);
+  const del=document.createElement('button');del.className='danger small';del.textContent='Delete';del.onclick=async()=>{if(confirm(`Remove ${f.name} from Smriti? The original phone file will not be deleted.`)){await deleteFile(f.id);await render();}};
+  buttons.append(view,del);row.append(ico,info,buttons);host.append(row);
+ }
+}
+async function previewFile(f){
+ $('previewTitle').textContent=f.name;const body=$('previewBody');body.replaceChildren();
+ const url=URL.createObjectURL(f.blob);
+ if((f.type||'').startsWith('image/')){const img=document.createElement('img');img.src=url;img.style='max-width:100%;max-height:60vh;border-radius:10px';body.append(img);}
+ else if(f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf')){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Open PDF in browser';body.append(a);}
+ else if(f.type.startsWith('text/')||/\.(txt|md|csv|json)$/i.test(f.name)){const pre=document.createElement('pre');pre.textContent=await f.blob.text();body.append(pre);}
+ else {const p=document.createElement('p');p.textContent='Preview is not available for this format yet. You can download or open the original file using your phone.';body.append(p);const a=document.createElement('a');a.href=url;a.download=f.name;a.textContent='Download a copy';body.append(a);}
+ $('preview').showModal();
+}
+$('picker').addEventListener('change',async e=>{
+ const files=[...e.target.files];let added=0;
+ for(const f of files){try{await addFile({name:f.name,type:f.type||'',size:f.size,added:Date.now(),blob:f});added++;}catch(err){$('status').textContent='Could not store '+f.name+'. Browser storage may be full.';}}
+ $('status').textContent=`Imported ${added} file(s). They are stored locally in this browser.`;
+ e.target.value='';await render();
+});
+$('search').addEventListener('input',render);
+document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{activeFilter=b.dataset.filter;render();}));
+$('refresh').onclick=render;
+(async()=>{try{db=await openDB();await render();$('status').textContent='Local library ready. No files are uploaded.';}catch(e){$('status').textContent='Local database could not be opened in this browser.';}})();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
