@@ -1,5 +1,5 @@
 
-const CACHE = 'smriti-files-v5';
+const CACHE = 'smriti-files-v6';
 
 const ASSETS = [
   './',
