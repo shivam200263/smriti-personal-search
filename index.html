@@ -11,7 +11,7 @@
 
 <style>
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
   --bg:#0b1220;
   --card:#131e30;
   --ink:#edf2fa;
@@ -57,14 +57,15 @@ header {
   margin:14px 0;
 }
 h2 { font-size:1.08rem;margin:0 0 12px; }
-input {
+input,select {
   width:100%;
-  padding:14px;
+  padding:13px;
   border:1px solid var(--line);
   border-radius:12px;
   background:var(--bg);
   color:var(--ink);
   font:inherit;
+  min-width:0;
 }
 button,.pick {
   border:0;
@@ -78,6 +79,7 @@ button,.pick {
   justify-content:center;
   align-items:center;
 }
+button:disabled { opacity:.55;cursor:wait; }
 .secondary { background:var(--soft);color:var(--accent); }
 .danger { background:#8e3038;color:white; }
 .actions { display:flex;gap:9px;flex-wrap:wrap; }
@@ -108,12 +110,12 @@ nav {
   padding:9px 0;
 }
 nav button { white-space:nowrap; }
-.small { padding:7px 10px;font-size:.78rem; }
+.small { padding:8px 10px;font-size:.78rem; }
 .file {
   display:flex;
-  align-items:center;
+  align-items:flex-start;
   gap:10px;
-  padding:13px 0;
+  padding:14px 0;
   border-bottom:1px solid var(--line);
 }
 .fileicon {
@@ -127,9 +129,29 @@ nav button { white-space:nowrap; }
   font-size:1.35rem;
 }
 .fileinfo { flex:1;min-width:0; }
-.filename { font-weight:700;overflow-wrap:anywhere; }
-.meta,.snippet { color:var(--muted);font-size:.77rem; }
-.filebuttons { display:flex;gap:5px;flex-wrap:wrap; }
+.filename { font-weight:750;overflow-wrap:anywhere; }
+.meta,.snippet { color:var(--muted);font-size:.78rem; }
+.snippet {
+  margin-top:7px;
+  padding:8px;
+  border-radius:8px;
+  background:var(--bg);
+  overflow-wrap:anywhere;
+}
+.filebuttons {
+  width:118px;
+  flex-shrink:0;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.filebuttons button,.filebuttons select {
+  width:100%;
+}
+.filebuttons select {
+  font-size:.75rem;
+  padding:8px 5px;
+}
 .empty { padding:20px;text-align:center;color:var(--muted); }
 #picker { position:absolute;width:1px;height:1px;opacity:0; }
 footer { padding:18px 0;color:var(--muted);font-size:.78rem; }
@@ -146,9 +168,16 @@ dialog {
 }
 dialog::backdrop { background:#000b; }
 pre { white-space:pre-wrap;overflow-wrap:anywhere; }
+.project-form {
+  display:flex;
+  gap:8px;
+}
+.project-form input { flex:1; }
 @media(max-width:450px) {
-  .file { align-items:flex-start; }
-  .filebuttons { max-width:115px; }
+  main { padding:15px 12px 35px; }
+  .filebuttons { width:105px; }
+  .file { gap:8px; }
+  .fileicon { width:37px;height:37px; }
 }
 </style>
 </head>
@@ -161,7 +190,7 @@ pre { white-space:pre-wrap;overflow-wrap:anywhere; }
     <div class="brand">સ્મૃતિ / Smriti</div>
     <div class="muted">Your files. Your language. Your memory.</div>
   </div>
-  <span class="pill">LOCAL AI-READY</span>
+  <span class="pill">LOCAL FILE MANAGER</span>
 </header>
 
 <section class="card">
@@ -186,19 +215,44 @@ pre { white-space:pre-wrap;overflow-wrap:anywhere; }
   </div>
   <input id="picker" type="file" multiple>
   <p class="notice">
-    Original files are not moved or deleted. Keep backups.
+    Original phone files are not moved or deleted.
+    Keep backups of important files.
+  </p>
+</section>
+
+<section class="card">
+  <h2>Research projects</h2>
+  <p class="muted">
+    Create a project for a subject, exam or research topic.
+    Assign your existing documents to it.
+  </p>
+
+  <div class="project-form">
+    <input id="projectName" placeholder="e.g. UPSC Research">
+    <button id="createProject">＋ Create</button>
+  </div>
+
+  <p class="muted" id="projectStatus">
+    Your projects are stored locally in this browser.
   </p>
 </section>
 
 <section class="card">
   <h2>Find your files</h2>
+
   <input id="search" type="search"
     placeholder="Search filename or document contents...">
 
   <p class="muted">
-    Search PDF and text documents in Hindi and English.
+    Search indexed PDF and text documents in Hindi and English.
     Example: UIDAI, resume, November, wedding.
   </p>
+
+  <label class="muted" for="projectFilter">Show files from</label>
+  <select id="projectFilter">
+    <option value="all">All projects and files</option>
+    <option value="none">Unassigned files</option>
+  </select>
 
   <nav>
     <button class="secondary small filter" data-filter="all">All</button>
@@ -216,32 +270,30 @@ pre { white-space:pre-wrap;overflow-wrap:anywhere; }
 <section class="card">
   <h2>Document intelligence</h2>
   <p class="muted">
-    Smriti can extract searchable text from text-based PDF
-    and TXT files. Index a document, then search for a
-    phrase appearing inside it.
+    Index text-based PDFs and TXT, MD, CSV, JSON, HTML or XML files.
+    Search for words appearing inside those documents.
   </p>
   <p class="notice">
     Scanned PDF OCR, image recognition, voice search,
-    Indic-language conversational AI and LLM integration
-    are planned future features. They are not active yet.
+    conversational AI and LLM integration are future features.
+    They are not active yet.
   </p>
 </section>
 
 <section class="card">
   <h2>Privacy and storage</h2>
   <ul class="muted">
-    <li>Files remain in local browser storage.</li>
-    <li>Existing library database is preserved.</li>
-    <li>PDF extraction happens locally.</li>
-    <li>PDF.js is loaded from cdnjs when required.</li>
-    <li>No cloud upload or LLM is connected.</li>
+    <li>Files are stored in this browser's local database.</li>
+    <li>Existing imported files are preserved during this update.</li>
+    <li>PDF text extraction happens locally.</li>
+    <li>PDF.js is downloaded from cdnjs when needed.</li>
+    <li>No cloud upload or AI service is connected yet.</li>
     <li>Clearing browser data can erase the local library.</li>
     <li>Keep original files and backups.</li>
   </ul>
 </section>
 
-<footer>Smriti v0.3 | Open Source | Local First</footer>
-
+<footer>Smriti v0.4 | Open Source | Local First</footer>
 </main>
 
 <dialog id="preview">
@@ -255,8 +307,10 @@ pre { white-space:pre-wrap;overflow-wrap:anywhere; }
 <script>
 const DB='smriti-local-library';
 const STORE='files';
+const PROJECTS='projects';
 
 let db;
+let projects=[];
 let activeFilter='all';
 let pdfjsPromise;
 
@@ -264,16 +318,25 @@ const $=id=>document.getElementById(id);
 
 function openDB(){
   return new Promise((resolve,reject)=>{
-    const r=indexedDB.open(DB,1);
+    // Version 2 adds a projects store without deleting existing files.
+    const r=indexedDB.open(DB,2);
 
     r.onupgradeneeded=()=>{
       const d=r.result;
+
       if(!d.objectStoreNames.contains(STORE)){
         const s=d.createObjectStore(STORE,{
           keyPath:'id',
           autoIncrement:true
         });
         s.createIndex('name','name');
+      }
+
+      if(!d.objectStoreNames.contains(PROJECTS)){
+        d.createObjectStore(PROJECTS,{
+          keyPath:'id',
+          autoIncrement:true
+        });
       }
     };
 
@@ -286,9 +349,21 @@ function store(mode='readonly'){
   return db.transaction(STORE,mode).objectStore(STORE);
 }
 
+function projectStore(mode='readonly'){
+  return db.transaction(PROJECTS,mode).objectStore(PROJECTS);
+}
+
 function allFiles(){
   return new Promise((resolve,reject)=>{
     const r=store().getAll();
+    r.onsuccess=()=>resolve(r.result);
+    r.onerror=()=>reject(r.error);
+  });
+}
+
+function allProjects(){
+  return new Promise((resolve,reject)=>{
+    const r=projectStore().getAll();
     r.onsuccess=()=>resolve(r.result);
     r.onerror=()=>reject(r.error);
   });
@@ -305,6 +380,14 @@ function put(f){
 function add(f){
   return new Promise((resolve,reject)=>{
     const r=store('readwrite').add(f);
+    r.onsuccess=resolve;
+    r.onerror=()=>reject(r.error);
+  });
+}
+
+function addProject(p){
+  return new Promise((resolve,reject)=>{
+    const r=projectStore('readwrite').add(p);
     r.onsuccess=resolve;
     r.onerror=()=>reject(r.error);
   });
@@ -349,19 +432,106 @@ function ico(c){
     c==='document'?'📄':'📦';
 }
 
+function projectName(id){
+  if(id===undefined||id===null)return 'Unassigned';
+  let p=projects.find(x=>x.id===Number(id));
+  return p?p.name:'Unassigned';
+}
+
 function excerpt(t,q){
   let i=t.toLocaleLowerCase().indexOf(q.toLocaleLowerCase());
   if(i<0)return '';
-  return '…'+t.slice(
+
+  let before=t.slice(0,i);
+  let matches=[...before.matchAll(/\[Page\s+(\d+)\]/g)];
+  let page=matches.length?matches[matches.length-1][1]:null;
+
+  let snippet=t.slice(
     Math.max(0,i-65),
     Math.min(t.length,i+q.length+120)
-  ).replace(/\s+/g,' ')+'…';
+  ).replace(/\s+/g,' ');
+
+  return (page?'Page '+page+' · ':'')+'…'+snippet+'…';
+}
+
+async function loadProjects(){
+  projects=await allProjects();
+
+  const filter=$('projectFilter');
+  const old=filter.value;
+
+  filter.replaceChildren();
+
+  const all=document.createElement('option');
+  all.value='all';
+  all.textContent='All projects and files';
+  filter.append(all);
+
+  const none=document.createElement('option');
+  none.value='none';
+  none.textContent='Unassigned files';
+  filter.append(none);
+
+  for(const p of projects){
+    const o=document.createElement('option');
+    o.value=String(p.id);
+    o.textContent=p.name;
+    filter.append(o);
+  }
+
+  if([...filter.options].some(o=>o.value===old)){
+    filter.value=old;
+  }
+}
+
+async function createNewProject(){
+  const name=$('projectName').value.trim();
+
+  if(!name){
+    $('projectStatus').textContent='Enter a project name first.';
+    return;
+  }
+
+  if(projects.some(p=>p.name.toLowerCase()===name.toLowerCase())){
+    $('projectStatus').textContent='This project already exists.';
+    return;
+  }
+
+  try{
+    await addProject({
+      name,
+      created:Date.now()
+    });
+
+    $('projectName').value='';
+    await loadProjects();
+    $('projectFilter').value='all';
+    $('projectStatus').textContent='Project created: '+name;
+    await render();
+
+  }catch(e){
+    $('projectStatus').textContent='Could not create project: '+e.message;
+  }
+}
+
+async function assignProject(f,value){
+  f.projectId=value===''?null:Number(value);
+
+  try{
+    await put(f);
+    $('status').textContent=
+      'File assigned to '+projectName(f.projectId)+'.';
+    await render();
+  }catch(e){
+    $('status').textContent='Could not assign project: '+e.message;
+  }
 }
 
 async function render(){
   let files=await allFiles();
   let q=$('search').value.trim();
   let ql=q.toLocaleLowerCase();
+  let selected=$('projectFilter').value;
 
   $('totalCount').textContent=files.length;
   $('totalSize').textContent=fmt(
@@ -370,14 +540,20 @@ async function render(){
   $('indexedCount').textContent=
     files.filter(f=>!!f.extractedText).length;
 
-  let shown=files.filter(f=>
-    (activeFilter==='all'||cat(f)===activeFilter)&&
-    (!q||
+  let shown=files.filter(f=>{
+    let projectMatch=
+      selected==='all'||
+      (selected==='none'&&(f.projectId===undefined||f.projectId===null))||
+      Number(f.projectId)===Number(selected);
+
+    let textMatch=!q||
       f.name.toLocaleLowerCase().includes(ql)||
       (f.type||'').toLocaleLowerCase().includes(ql)||
-      (f.extractedText||'').toLocaleLowerCase().includes(ql)
-    )
-  );
+      (f.extractedText||'').toLocaleLowerCase().includes(ql);
+
+    return projectMatch&&textMatch&&
+      (activeFilter==='all'||cat(f)===activeFilter);
+  });
 
   let host=$('files');
   host.replaceChildren();
@@ -386,7 +562,7 @@ async function render(){
     let e=document.createElement('div');
     e.className='empty';
     e.textContent=files.length?
-      'No matches. Index a PDF or TXT file first.':
+      'No matching files in this selection.':
       'Your library is empty.';
     host.append(e);
     return;
@@ -414,7 +590,11 @@ async function render(){
       `${new Date(f.added).toLocaleDateString()}`+
       `${f.extractedText?' · Text indexed':''}`;
 
-    info.append(nm,m);
+    let projectLabel=document.createElement('div');
+    projectLabel.className='meta';
+    projectLabel.textContent='Project: '+projectName(f.projectId);
+
+    info.append(nm,m,projectLabel);
 
     if(q&&f.extractedText){
       let s=excerpt(f.extractedText,q);
@@ -439,20 +619,38 @@ async function render(){
     ix.textContent=f.extractedText?'Re-index':'Index text';
     ix.onclick=()=>indexText(f,ix);
 
+    let assign=document.createElement('select');
+    assign.setAttribute('aria-label','Assign file to project');
+
+    let unassigned=document.createElement('option');
+    unassigned.value='';
+    unassigned.textContent='No project';
+    assign.append(unassigned);
+
+    for(const p of projects){
+      let o=document.createElement('option');
+      o.value=String(p.id);
+      o.textContent=p.name;
+      assign.append(o);
+    }
+
+    assign.value=f.projectId==null?'':String(f.projectId);
+    assign.onchange=()=>assignProject(f,assign.value);
+
     let del=document.createElement('button');
     del.className='danger small';
     del.textContent='Delete';
 
     del.onclick=async()=>{
       if(confirm(
-        `Remove ${f.name} from Smriti? Original phone file will not be deleted.`
+        `Remove ${f.name} from Smriti? The original phone file will not be deleted.`
       )){
         await remove(f.id);
         await render();
       }
     };
 
-    b.append(open,ix,del);
+    b.append(open,ix,assign,del);
     row.append(i,info,b);
     host.append(row);
   }
@@ -468,7 +666,6 @@ async function pdfLib(){
     }
 
     let s=document.createElement('script');
-
     s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
 
     s.onload=()=>{
@@ -502,12 +699,12 @@ async function extractPdf(blob){
 
   let parts=[];
   let count=0;
+  let processed=0;
   let limit=Math.min(pdf.numPages,100);
 
   for(let p=1;p<=limit;p++){
     let page=await pdf.getPage(p);
     let c=await page.getTextContent();
-
     let line=c.items.map(x=>x.str||'').join(' ');
 
     if(line){
@@ -515,13 +712,14 @@ async function extractPdf(blob){
       count+=line.length;
     }
 
+    processed=p;
     if(count>=1500000)break;
   }
 
   return {
     text:parts.join('\n').slice(0,1500000),
     pages:pdf.numPages,
-    processed:limit
+    processed
   };
 }
 
@@ -543,15 +741,15 @@ async function indexText(f,btn){
       text=r.text;
 
       $('status').textContent=
-        `Processed up to ${r.processed} of ${r.pages} PDF pages.`;
+        `Processed ${r.processed} of ${r.pages} PDF pages.`;
 
     }else if(
-      f.type.startsWith('text/')||
+      (f.type||'').startsWith('text/')||
       /\.(txt|md|csv|json|html|xml)$/i.test(f.name)
     ){
 
       if(f.size>1000000)
-        throw Error('TXT file exceeds the 1 MB limit.');
+        throw Error('Text file exceeds the 1 MB limit.');
 
       text=(await f.blob.text()).slice(0,1500000);
 
@@ -610,7 +808,7 @@ async function preview(f){
     a.textContent='Open PDF in browser';
     body.append(a);
 
-  }else if(f.type.startsWith('text/')){
+  }else if((f.type||'').startsWith('text/')){
     let p=document.createElement('pre');
     p.textContent=await f.blob.text();
     body.append(p);
@@ -644,7 +842,8 @@ $('picker').onchange=async e=>{
         type:f.type||'',
         size:f.size,
         added:Date.now(),
-        blob:f
+        blob:f,
+        projectId:null
       });
       n++;
     }catch(err){
@@ -654,12 +853,17 @@ $('picker').onchange=async e=>{
   }
 
   e.target.value='';
-
   $('status').textContent=`Imported ${n} file(s) locally.`;
   await render();
 };
 
 $('search').oninput=render;
+$('projectFilter').onchange=render;
+$('createProject').onclick=createNewProject;
+
+$('projectName').addEventListener('keydown',e=>{
+  if(e.key==='Enter')createNewProject();
+});
 
 document.querySelectorAll('.filter').forEach(b=>{
   b.onclick=()=>{
@@ -673,6 +877,7 @@ $('refresh').onclick=render;
 (async()=>{
   try{
     db=await openDB();
+    await loadProjects();
     await render();
 
     $('status').textContent=
