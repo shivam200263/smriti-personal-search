@@ -151,11 +151,11 @@ async function render(){
     let open=document.createElement('button');
     open.className='secondary small';open.textContent='Open';open.onclick=()=>preview(f);
     b.append(open);
-ix.textContent=f.extractedText?'Re-index':'Smart index';
+    let canIndex=f.type==='application/pdf'||/\.pdf$/i.test(f.name)||(f.type||'').startsWith('text/')||/\.(txt|md|csv|json|html|xml)$/i.test(f.name)||cat(f)==='image';
     if(canIndex){
       let ix=document.createElement('button');
       ix.className='secondary small';
-      ix.textContent=f.extractedText?'Re-index':'Index text';
+      ix.textContent=f.extractedText?'Re-index':'Smart index';
       ix.onclick=()=>indexText(f,ix);
       b.append(ix);
     }
