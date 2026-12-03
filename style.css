@@ -46,3 +46,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .project-form{display:flex;gap:8px}
 .project-form input{flex:1}
 @media(max-width:450px){main{padding:12px 12px 35px}.filebuttons{width:105px}.hero h1{font-size:2.1rem}}
+
+[data-theme=smriti] .hero{text-align:left;padding:8px 0 4px}
+[data-theme=smriti] .hero h1{font-size:1.8rem;margin:8px 0 2px}
+[data-theme=smriti] .hero h1 b{background:none}
+[data-theme=smriti] .logo{display:none}
+[data-theme=smriti] .topbar{justify-content:flex-end}
+[data-theme=smriti] .card{border-radius:18px;box-shadow:none}
+[data-theme=smriti] h2{color:var(--ink);font-size:1.08rem}
