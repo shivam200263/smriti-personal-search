@@ -3,12 +3,17 @@ let db,projects=[],activeFilter='all',pdfjsPromise;
 const $=id=>document.getElementById(id);
 const norm=s=>(s||'').normalize('NFC');
 
-$('themeBtn').onclick=()=>{
-  const t=document.documentElement.dataset.theme==='ssc'?'smriti':'ssc';
+const ICONS={ssc:'./icons/icon-192.png',smriti:'./icons/icon-blue-192.png'};
+const BARS={ssc:'#17492f',smriti:'#14306b'};
+function applyTheme(t){
   document.documentElement.dataset.theme=t;
+  document.querySelector('link[rel=icon]').href=ICONS[t];
+  document.querySelector('.logo img').src=ICONS[t];
+  document.querySelector('meta[name=theme-color]').content=BARS[t];
   try{localStorage.setItem('smriti-theme',t)}catch(e){}
-};
-
+}
+applyTheme(document.documentElement.dataset.theme==='smriti'?'smriti':'ssc');
+$('themeBtn').onclick=()=>applyTheme(document.documentElement.dataset.theme==='ssc'?'smriti':'ssc');
 function openDB(){
   return new Promise((resolve,reject)=>{
     const r=indexedDB.open(DB,2);
