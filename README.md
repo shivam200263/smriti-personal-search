@@ -1,45 +1,50 @@
-# Smriti
+# Smriti (સ્મૃતિ) - Local File Manager for Translators and Researchers
 
-**Your files. Your language. Your memory.**
+Local-first web app (PWA) that stores files in the browser and searches inside
+Hindi, Gujarati and English documents. Hosted on GitHub Pages. No server, no upload.
+Live: https://shivam200263.github.io/smriti-personal-search/
+Version: v0.6
 
-Smriti is an open-source experiment in privacy-first, multilingual personal information retrieval.
+## Files in this repo
+- index.html : page markup only (header, cards, preview dialog). Loads style.css and app.js. A tiny inline script sets the saved theme before paint.
+- style.css : all styling. Colours are CSS variables. Two themes via html[data-theme]: "ssc" (cream/green/gold, default) and "smriti" (dark blue, compact header). Change colours here only.
+- app.js : all logic (database, import, search, PDF text extraction, projects, preview, theme switch).
+- sw.js : service worker. Network-first, cache fallback, for offline use. Bump CACHE version and update ASSETS when adding files.
+- manifest.webmanifest : PWA manifest (icons). Installed-app icon cannot change with theme.
+- icons/ : icon-192.png, icon-512.png (green); icon-blue-192.png, icon-blue-512.png (blue); icon.svg.
 
-## Current status
+## Data model (IndexedDB "smriti-local-library", version 2)
+- files : id, name, type, size, added, modified (original file date), blob, projectId (legacy), projectIds (array), extractedText, indexedAt
+- projects : id, name, created
+Text in extractedText is NFC-normalised and has "[Page N]" markers. Search uses it for snippets.
 
-Step 1 foundation:
-- Installable Progressive Web App shell
-- User-selected file picker
-- Basic filename and file metadata display
-- No file uploads or AI processing yet
-- Basic offline app-shell cache after first successful visit
+## Features working now
+- Import files (copied into browser DB, originals untouched)
+- Filter by type and by research project; a file can belong to many projects
+- Full-text search in filename and indexed text; snippet with page number
+- Index text from text-based PDFs (PDF.js 3.11.174 from cdnjs, first 100 pages) and TXT/MD/CSV/JSON/HTML/XML
+- Theme toggle (saved in localStorage key smriti-theme; switches favicon, logo, bar colour)
 
-## Run locally
+## Known limits
+- Scanned PDFs and PDFs with custom fonts give no or garbled text (shows boxes). Needs OCR.
+- PDF text is joined without spaces (fixes split Hindi letters); English may lose some spaces.
+- Whole PDF is loaded in memory: keep PDFs under about 50 MB.
+- Clearing browser data erases the library. No backup/export yet.
+- Imported files keep modified date only from v0.6 onward.
 
-Serve this folder over HTTPS or localhost. Opening `index.html` directly may disable service workers.
+## Roadmap (in order)
+1. OCR: Tesseract.js, languages hin+guj+eng, run on demand, one page at a time, save into extractedText. "Smart index" = text first, OCR fallback.
+2. Personalised commands: user phrase table -> actions (search, open project, filters, index all). Voice via Web Speech API (hi-IN, en-IN, gu-IN). Rule parser first, AI only as fallback.
+3. Glossary builder: extract English/Hindi/Gujarati term pairs by script detection, review screen, two-way lookup, conflict report, export CSV/XLSX/TBX.
+4. Backup/export and import of the whole library; request persistent storage.
+5. Face search (later): in-browser face model, reference photos, descriptors cached, date filter (file date, EXIF, WhatsApp file-name date), confirm/reject matches.
+6. Optional AI assistant answering from the user's own snippets.
 
-## Publish with GitHub Pages
-
-1. Create a public repository named `smriti-personal-search`.
-2. Upload the contents of this folder to the repository root (not the ZIP file itself).
-3. In repository **Settings → Pages**, select **Deploy from a branch**.
-4. Select branch `main`, folder `/ (root)`, then Save.
-5. Wait for the Pages deployment and open the published URL in Chrome on Android.
-6. Chrome menu → **Install app** or **Add to Home screen**.
-
-## Privacy
-
-The current version does not upload selected files. Later AI/API features must be opt-in and must clearly disclose what leaves the device. Never commit API keys, private documents, tokens or personal data.
-
-## Roadmap
-
-- [ ] PDF/DOCX/TXT text extraction
-- [ ] Local full-text indexing
-- [ ] Hindi, English and Hinglish query understanding
-- [ ] Voice search
-- [ ] Optional LLM provider integration
-- [ ] Image metadata and visual search
-- [ ] Export, backup and deletion controls
-
-## License
-
-MIT. See `LICENSE`.
+## Rules for any AI or developer working on this
+- Keep it local-first: no uploads, no tracking, no cloud keys in the code.
+- Keep the three-file split. Styling in style.css, logic in app.js, markup in index.html.
+- Never change the database name or store names without a migration; existing user files must survive.
+- Use textContent, not innerHTML, for any file-derived text.
+- After changing any cached file, bump CACHE in sw.js.
+- User edits code on a phone through the GitHub web editor: give full copy-paste blocks, not diffs.
+- The user works with Hindi, Gujarati and English terminology; test with Devanagari and Gujarati text.
