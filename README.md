@@ -14,7 +14,8 @@ Version: v0.6
 - icons/ : icon-192.png, icon-512.png (green); icon-blue-192.png, icon-blue-512.png (blue); icon.svg.
 
 ## Data model (IndexedDB "smriti-local-library", version 2)
-- files : id, name, type, size, added, modified (original file date), blob, projectId (legacy), projectIds (array), extractedText, indexedAt
+
+- files : id, name, type, size, added, modified (original file date), blob, projectId (legacy), projectIds (array), extractedText, indexedAt  indexMethod ('text' or 'ocr').
 - projects : id, name, created
 Text in extractedText is NFC-normalised and has "[Page N]" markers. Search uses it for snippets.
 
@@ -24,16 +25,19 @@ Text in extractedText is NFC-normalised and has "[Page N]" markers. Search uses 
 - Full-text search in filename and indexed text; snippet with page number
 - Index text from text-based PDFs (PDF.js 3.11.174 from cdnjs, first 100 pages) and TXT/MD/CSV/JSON/HTML/XML
 - Theme toggle (saved in localStorage key smriti-theme; switches favicon, logo, bar colour)
+- - Smart index: text extraction first, OCR fallback (Tesseract.js 5.1.1, hin+guj+eng, fast models) for scanned or garbled PDFs. Images can be OCR'd too. Stop button; progress saved every 10 pages.
 
 ## Known limits
-- Scanned PDFs and PDFs with custom fonts give no or garbled text (shows boxes). Needs OCR.
+- OCR works for printed text only. Handwriting is not supported.
+- OCR is slow (several seconds per page) and limited to the first 100 pages (OCR_MAX_PAGES in app.js).
+- First OCR run needs internet (about 10 MB). Offline OCR needs engine files cached in sw.js (not done yet).
 - PDF text is joined without spaces (fixes split Hindi letters); English may lose some spaces.
 - Whole PDF is loaded in memory: keep PDFs under about 50 MB.
 - Clearing browser data erases the library. No backup/export yet.
 - Imported files keep modified date only from v0.6 onward.
 
 ## Roadmap (in order)
-1. OCR: Tesseract.js, languages hin+guj+eng, run on demand, one page at a time, save into extractedText. "Smart index" = text first, OCR fallback.
+1. OCR: Tesseract.js, languages hin+guj+eng, run on demand, one page at a time, save into extractedText. "Smart index" = text first, OCR fallback. Done
 2. Personalised commands: user phrase table -> actions (search, open project, filters, index all). Voice via Web Speech API (hi-IN, en-IN, gu-IN). Rule parser first, AI only as fallback.
 3. Glossary builder: extract English/Hindi/Gujarati term pairs by script detection, review screen, two-way lookup, conflict report, export CSV/XLSX/TBX.
 4. Backup/export and import of the whole library; request persistent storage.
