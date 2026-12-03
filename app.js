@@ -227,24 +227,100 @@ async function extractPdf(blob){
   return {text:parts.join('\n').slice(0,1500000),pages:pdf.numPages,processed};
 }
 
+/* ===== OCR (Tesseract.js, hin+guj+eng) ===== */
+let tessPromise,ocrWorker,ocrCancel=false;
+const OCR_LANGS=['hin','guj','eng'];
+const OCR_LANGPATH='https://tessdata.projectnaptha.com/4.0.0_fast';
+const OCR_MAX_PAGES=100;
+
+function loadTesseract(){
+  if(tessPromise)return tessPromise;
+  tessPromise=new Promise((resolve,reject)=>{
+    if(window.Tesseract){resolve(window.Tesseract);return;}
+    let s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    s.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(Error('OCR engine did not load'));
+    s.onerror=()=>{tessPromise=null;reject(Error('Could not load OCR engine. Connect to the internet and retry.'));};
+    document.head.append(s);
+  });
+  return tessPromise;
+}
+async function getOcrWorker(){
+  if(ocrWorker)return ocrWorker;
+  let T=await loadTesseract();
+  $('status').textContent='Preparing OCR. First time downloads about 10 MB…';
+  ocrWorker=await T.createWorker(OCR_LANGS,1,{
+    langPath:OCR_LANGPATH,
+    logger:m=>{if(m.status&&m.status.includes('loading'))$('status').textContent='OCR setup: '+m.status+' '+Math.round((m.progress||0)*100)+'%';}
+  });
+  return ocrWorker;
+}
+function needsOcr(text,pages){
+  const t=(text||'').replace(/\[Page \d+\]/g,'').replace(/\s/g,'');
+  if(t.length<20||t.length/Math.max(1,pages)<50)return true;
+  const bad=(t.match(/[\uFFFD\u25CC\uE000-\uF8FF]/g)||[]).length;
+  return bad/t.length>0.03;
+}
+async function ocrPdf(blob,f){
+  let lib=await pdfLib();
+  let pdf=await lib.getDocument({data:await blob.arrayBuffer()}).promise;
+  let w=await getOcrWorker();
+  let parts=[],total=Math.min(pdf.numPages,OCR_MAX_PAGES),done=0;
+  for(let p=1;p<=total;p++){
+    if(ocrCancel)break;
+    let page=await pdf.getPage(p);
+    let vp=page.getViewport({scale:2});
+    let cv=document.createElement('canvas');
+    cv.width=vp.width;cv.height=vp.height;
+    await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+    let r=await w.recognize(cv);
+    cv.width=cv.height=0;page.cleanup();
+    let line=norm(r.data.text).trim();
+    if(line)parts.push(`\n[Page ${p}]\n${line}`);
+    done=p;
+    $('status').textContent=`OCR page ${p} of ${total}. Tap Stop OCR to stop and keep progress.`;
+    if(p%10===0){f.extractedText=parts.join('\n');f.indexMethod='ocr';await put(f);}
+  }
+  return {text:parts.join('\n').slice(0,1500000),pages:pdf.numPages,processed:done};
+}
+async function ocrImage(blob){
+  let w=await getOcrWorker();
+  let r=await w.recognize(blob);
+  return norm(r.data.text).trim();
+}
+
 async function indexText(f,btn){
   let old=btn.textContent;
   btn.disabled=true;btn.textContent='Indexing…';
+  ocrCancel=false;
+  const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+  const isImg=(f.type||'').startsWith('image/')||/\.(jpg|jpeg|png|webp)$/i.test(f.name);
+  const isTxt=(f.type||'').startsWith('text/')||/\.(txt|md|csv|json|html|xml)$/i.test(f.name);
   $('status').textContent='Extracting '+f.name+' locally. Keep this page open.';
   try{
-    let text='';
-    if(f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf')){
+    let text='',method='text';
+    if(isPdf){
       let r=await extractPdf(f.blob);
       text=r.text;
-      $('status').textContent=`Processed ${r.processed} of ${r.pages} PDF pages.`;
-    }else if((f.type||'').startsWith('text/')||/\.(txt|md|csv|json|html|xml)$/i.test(f.name)){
+      if(needsOcr(text,r.processed)){
+        $('status').textContent='No usable text found. Switching to OCR…';
+        btn.disabled=false;btn.textContent='Stop OCR';
+        btn.onclick=()=>{ocrCancel=true;btn.disabled=true;btn.textContent='Stopping…';};
+        let o=await ocrPdf(f.blob,f);
+        text=o.text;method='ocr';
+        $('status').textContent=`OCR done for ${o.processed} of ${o.pages} pages.`;
+      }else $('status').textContent=`Processed ${r.processed} of ${r.pages} PDF pages.`;
+    }else if(isImg){
+      $('status').textContent='Running OCR on image…';
+      text=await ocrImage(f.blob);method='ocr';
+    }else if(isTxt){
       if(f.size>1000000)throw Error('Text file exceeds the 1 MB limit.');
       text=norm(await f.blob.text()).slice(0,1500000);
-    }else throw Error('This version indexes text-based PDFs and TXT/MD/CSV/JSON/HTML/XML files only.');
-    if(!text.trim())throw Error('No selectable text found. This may be a scanned PDF. OCR is not available yet.');
-    f.extractedText=text;f.indexedAt=Date.now();
+    }else throw Error('Unsupported file type for indexing.');
+    if(!text.trim())throw Error('No text found, even with OCR.');
+    f.extractedText=text;f.indexedAt=Date.now();f.indexMethod=method;
     await put(f);
-    $('status').textContent='Text indexed locally. Search words from inside this document.';
+    $('status').textContent=(method==='ocr'?'OCR text':'Text')+' indexed locally. Search words from inside this document.';
   }catch(e){
     $('status').textContent='Indexing failed: '+e.message;
   }finally{
