@@ -151,8 +151,7 @@ async function render(){
     let open=document.createElement('button');
     open.className='secondary small';open.textContent='Open';open.onclick=()=>preview(f);
     b.append(open);
-
-    let canIndex=f.type==='application/pdf'||/\.pdf$/i.test(f.name)||(f.type||'').startsWith('text/')||/\.(txt|md|csv|json|html|xml)$/i.test(f.name);
+ix.textContent=f.extractedText?'Re-index':'Smart index';
     if(canIndex){
       let ix=document.createElement('button');
       ix.className='secondary small';
