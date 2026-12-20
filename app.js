@@ -211,7 +211,31 @@ async function pdfLib(){
   });
   return pdfjsPromise;
 }
-
+/* ===== Hindi repair: PDFs that store ि in visual order ===== */
+const DV_CONS='[\\u0915-\\u0939\\u0958-\\u095F]';
+const DV_CLUSTER=DV_CONS+'\\u093C?(?:\\u094D'+DV_CONS+'\\u093C?)*';
+const RE_I_MOVE=new RegExp('\\u093F('+DV_CLUSTER+')','g');
+const RE_I_GOOD=new RegExp('(?:'+DV_CONS+'|\\u093C)\\u093F','g');
+function fixDevanagari(t){
+  t=norm(t);
+  t=t.replace(/[ \t]+([\u093E\u0940-\u094D\u0900-\u0903\u093C])/g,'$1').replace(/\u094D[ \t]+/g,'\u094D');
+  let all=(t.match(/\u093F/g)||[]).length;
+  if(!all)return t;
+  let good=(t.match(RE_I_GOOD)||[]).length;
+  let bad=all-good;
+  if(bad>=3&&bad/all>=0.15)t=t.replace(RE_I_MOVE,'$1\u093F');
+  return t;
+}
+function oddChars(t){
+  let m={};
+  for(const ch of t){
+    const c=ch.codePointAt(0);
+    if(c<0x250||(c>=0x900&&c<=0x97F)||(c>=0xA80&&c<=0xAFF)||(c>=0x2000&&c<=0x206F))continue;
+    m[c]=(m[c]||0)+1;
+  }
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,6)
+    .map(([c,n])=>'U+'+Number(c).toString(16).toUpperCase().padStart(4,'0')+'×'+n).join(' ');
+}
 async function extractPdf(blob){
   let lib=await pdfLib();
   let pdf=await lib.getDocument({data:await blob.arrayBuffer()}).promise;
