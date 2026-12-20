@@ -243,7 +243,7 @@ async function extractPdf(blob){
   for(let p=1;p<=limit;p++){
     let page=await pdf.getPage(p);
     let c=await page.getTextContent();
-    let line=norm(c.items.map(x=>(x.str||'')+(x.hasEOL?'\n':'')).join('')).trim();
+        let line=fixDevanagari(c.items.map(x=>(x.str||'')+(x.hasEOL?'\n':'')).join('')).trim();
     if(line){parts.push(`\n[Page ${p}]\n${line}`);count+=line.length;}
     processed=p;
     if(count>=1500000)break;
