@@ -3,6 +3,7 @@ let db,projects=[],activeFilter='all',pdfjsPromise;
 const $=id=>document.getElementById(id);
 const norm=s=>(s||'').normalize('NFC');
 
+/* ===== Theme ===== */
 const ICONS={ssc:'./icons/icon-192.png',smriti:'./icons/icon-blue-192.png'};
 const BARS={ssc:'#17492f',smriti:'#14306b'};
 function applyTheme(t){
@@ -14,6 +15,23 @@ function applyTheme(t){
 }
 applyTheme(document.documentElement.dataset.theme==='smriti'?'smriti':'ssc');
 $('themeBtn').onclick=()=>applyTheme(document.documentElement.dataset.theme==='ssc'?'smriti':'ssc');
+
+/* ===== Extra styles for match cards (kept here so style.css needs no change) ===== */
+(function(){
+  const css=document.createElement('style');
+  css.textContent=`
+.mcard{margin-top:8px;padding:9px 10px;border:1px solid var(--line,#ccc);border-left:4px solid var(--accent,#17492f);border-radius:10px;background:var(--bg,#fff);overflow-wrap:anywhere}
+.mpage{font-weight:750;font-size:.74rem;color:var(--accent,#17492f);margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mctx{font-size:.8rem;color:var(--muted,#666);line-height:1.45}
+.mline{font-size:.88rem;color:var(--ink,#111);line-height:1.5;margin:2px 0}
+.mcard mark{background:#ffe27a;color:#1b1b1b;border-radius:3px;padding:0 2px}
+.mmore{margin-top:7px;font-size:.78rem;color:var(--muted,#666)}
+.mhead{font-weight:750;margin:14px 0 4px}
+.pgview{display:block;width:100%;height:auto;margin-top:8px;border-radius:8px;border:1px solid var(--line,#ccc);background:#fff}`;
+  document.head.append(css);
+})();
+
+/* ===== Database ===== */
 function openDB(){
   return new Promise((resolve,reject)=>{
     const r=indexedDB.open(DB,2);
@@ -40,6 +58,7 @@ const add=f=>req(store('readwrite').add(f));
 const addProject=p=>req(projectStore('readwrite').add(p));
 const remove=id=>req(store('readwrite').delete(id));
 
+/* ===== Helpers ===== */
 function fmt(n){
   if(n<1024)return n+' B';
   if(n<1048576)return (n/1024).toFixed(1)+' KB';
@@ -58,16 +77,155 @@ function projectNames(f){
   let names=fileProjects(f).map(id=>projects.find(p=>p.id===Number(id))).filter(Boolean).map(p=>p.name);
   return names.length?names.join(', '):'Unassigned';
 }
-function excerpt(t,q){
-  t=norm(t);q=norm(q);
-  let i=t.toLocaleLowerCase().indexOf(q.toLocaleLowerCase());
-  if(i<0)return '';
-  let m=[...t.slice(0,i).matchAll(/\[Page\s+(\d+)\]/g)];
-  let page=m.length?m[m.length-1][1]:null;
-  let s=t.slice(Math.max(0,i-65),Math.min(t.length,i+q.length+120)).replace(/\s+/g,' ');
-  return (page?'Page '+page+' · ':'')+'…'+s+'…';
+const isPdfFile=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+const cmpName=(a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'});
+
+/* ===== Sorting ===== */
+const SORTS={
+  added_desc:['Newest added',(a,b)=>b.added-a.added],
+  added_asc:['Oldest added',(a,b)=>a.added-b.added],
+  mod_desc:['File date (newest)',(a,b)=>(b.modified||b.added)-(a.modified||a.added)],
+  name_asc:['Name A-Z',cmpName],
+  name_desc:['Name Z-A',(a,b)=>cmpName(b,a)],
+  size_desc:['Largest first',(a,b)=>b.size-a.size],
+  size_asc:['Smallest first',(a,b)=>a.size-b.size],
+  indexed:['Indexed first',(a,b)=>((!!b.extractedText)-(!!a.extractedText))||cmpName(a,b)]
+};
+let sortKey='added_desc';
+try{sortKey=localStorage.getItem('smriti-sort')||sortKey}catch(e){}
+if(!SORTS[sortKey]&&sortKey!=='matches')sortKey='added_desc';
+function buildSort(){
+  const anchor=document.querySelector('.filter');
+  if(!anchor||$('sortSel'))return;
+  const sel=document.createElement('select');
+  sel.id='sortSel';
+  sel.setAttribute('aria-label','Sort files');
+  const opts=Object.entries(SORTS).map(([k,v])=>[k,v[0]]).concat([['matches','Most matches']]);
+  for(const [k,t] of opts){
+    const o=document.createElement('option');
+    o.value=k;o.textContent='⇅ '+t;sel.append(o);
+  }
+  sel.value=sortKey;
+  sel.style.cssText='width:auto;max-width:150px;margin-left:auto;padding:6px 8px;font-size:.78rem;border-radius:20px;flex-shrink:0';
+  sel.onchange=()=>{
+    sortKey=sel.value;
+    try{localStorage.setItem('smriti-sort',sortKey)}catch(e){}
+    render();
+  };
+  anchor.parentElement.append(sel);
 }
 
+/* ===== Search: lines, matches, highlight ===== */
+const lineCache=new Map();
+function fileLines(f){
+  const key=f.id+':'+(f.indexedAt||0);
+  let L=lineCache.get(key);
+  if(L)return L;
+  L=[];
+  let page=null;
+  for(const raw of norm(f.extractedText).split('\n')){
+    const s=raw.trim();
+    if(!s)continue;
+    const m=s.match(/^\[Page (\d+)\]$/);
+    if(m){page=Number(m[1]);continue;}
+    L.push({s,l:s.toLocaleLowerCase(),page});
+  }
+  if(lineCache.size>6)lineCache.clear();
+  lineCache.set(key,L);
+  return L;
+}
+function clipAround(s,idx,qlen){
+  const a=Math.max(0,idx-120),b=Math.min(s.length,idx+qlen+180);
+  return (a>0?'…':'')+s.slice(a,b)+(b<s.length?'…':'');
+}
+const tail=(s,n)=>s.length>n?'…'+s.slice(-n):s;
+const head=(s,n)=>s.length>n?s.slice(0,n)+'…':s;
+function findMatches(f,q,max=500){
+  const L=fileLines(f),ql=q.toLocaleLowerCase(),out=[];
+  for(let i=0;i<L.length&&out.length<max;i++){
+    const idx=L[i].l.indexOf(ql);
+    if(idx<0)continue;
+    const pg=L[i].page;
+    out.push({
+      page:pg,
+      prev:i>0&&L[i-1].page===pg?tail(L[i-1].s,160):'',
+      line:clipAround(L[i].s,idx,q.length),
+      next:i+1<L.length&&L[i+1].page===pg?head(L[i+1].s,160):''
+    });
+  }
+  return out;
+}
+function hl(el,text,q){
+  const ql=q.toLocaleLowerCase(),tl=text.toLocaleLowerCase();
+  if(!q||tl.length!==text.length){el.textContent=text;return el;}
+  let i=0,j;
+  while((j=tl.indexOf(ql,i))>=0){
+    if(j>i)el.append(text.slice(i,j));
+    const mk=document.createElement('mark');
+    mk.textContent=text.slice(j,j+q.length);
+    el.append(mk);
+    i=j+q.length;
+  }
+  if(i<text.length)el.append(text.slice(i));
+  return el;
+}
+function pageList(ms){
+  const pages=[...new Set(ms.map(m=>m.page).filter(p=>p!=null))].sort((a,b)=>a-b);
+  if(!pages.length)return '';
+  return pages.slice(0,20).join(', ')+(pages.length>20?' …':'');
+}
+function matchCard(f,m,q,canView){
+  const c=document.createElement('div');c.className='mcard';
+  const h=document.createElement('div');h.className='mpage';
+  const lab=document.createElement('span');
+  lab.textContent=m.page?'Page '+m.page:'Text';
+  h.append(lab);
+  if(canView&&m.page){
+    const b=document.createElement('button');
+    b.className='secondary small';b.textContent='View page';
+    b.onclick=()=>togglePageView(f,m.page,c,b);
+    h.append(b);
+  }
+  c.append(h);
+  if(m.prev){const p=document.createElement('div');p.className='mctx';p.textContent=m.prev;c.append(p);}
+  const l=document.createElement('div');l.className='mline';
+  hl(l,m.line,q);c.append(l);
+  if(m.next){const n=document.createElement('div');n.className='mctx';n.textContent=m.next;c.append(n);}
+  return c;
+}
+
+/* ===== In-app PDF page viewer ===== */
+let pdfDocCache=null;
+async function getPdfDoc(f){
+  if(pdfDocCache&&pdfDocCache.id===f.id)return pdfDocCache.doc;
+  const lib=await pdfLib();
+  const doc=await lib.getDocument({data:await f.blob.arrayBuffer()}).promise;
+  pdfDocCache={id:f.id,doc};
+  return doc;
+}
+async function togglePageView(f,pageNo,card,btn){
+  const old=card.querySelector('.pgwrap');
+  if(old){old.remove();btn.textContent='View page';return;}
+  btn.disabled=true;btn.textContent='Loading…';
+  try{
+    const doc=await getPdfDoc(f);
+    const page=await doc.getPage(pageNo);
+    const vp=page.getViewport({scale:1.6});
+    const cv=document.createElement('canvas');
+    cv.className='pgview';cv.width=vp.width;cv.height=vp.height;
+    await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+    const w=document.createElement('div');w.className='pgwrap';w.append(cv);
+    card.append(w);
+    btn.textContent='Hide page';
+  }catch(e){
+    btn.textContent='View page';
+    const er=document.createElement('div');er.className='mmore';
+    er.textContent='Could not show the page: '+e.message;
+    card.append(er);
+  }finally{btn.disabled=false;}
+}
+
+/* ===== Projects ===== */
 async function loadProjects(){
   projects=await allProjects();
   const filter=$('projectFilter'),old=filter.value;
@@ -78,7 +236,6 @@ async function loadProjects(){
   for(const p of projects)mk(String(p.id),p.name);
   if([...filter.options].some(o=>o.value===old))filter.value=old;
 }
-
 async function createNewProject(){
   const name=$('projectName').value.trim();
   if(!name){$('projectStatus').textContent='Enter a project name first.';return;}
@@ -94,7 +251,6 @@ async function createNewProject(){
     await render();
   }catch(e){$('projectStatus').textContent='Could not create project: '+e.message;}
 }
-
 async function assignProjects(f,values){
   f.projectIds=values.map(Number);
   f.projectId=f.projectIds.length?f.projectIds[0]:null;
@@ -105,6 +261,8 @@ async function assignProjects(f,values){
   }catch(e){$('status').textContent='Could not update associations: '+e.message;}
 }
 
+/* ===== Render file list ===== */
+const LIST_MATCHES=5;
 async function render(){
   let files=await allFiles();
   let q=norm($('search').value.trim()),ql=q.toLocaleLowerCase();
@@ -114,12 +272,27 @@ async function render(){
   $('totalSize').textContent=fmt(files.reduce((a,f)=>a+f.size,0));
   $('indexedCount').textContent=files.filter(f=>!!f.extractedText).length;
 
+  const matchMap=new Map();
+  if(q){
+    for(const f of files){
+      if(!f.extractedText)continue;
+      const ms=findMatches(f,q);
+      if(ms.length)matchMap.set(f.id,ms);
+    }
+  }
+
   let shown=files.filter(f=>{
     let ids=fileProjects(f).map(Number);
     let pm=selected==='all'||(selected==='none'&&ids.length===0)||ids.includes(Number(selected));
-    let tm=!q||norm(f.name).toLocaleLowerCase().includes(ql)||(f.type||'').toLocaleLowerCase().includes(ql)||norm(f.extractedText).toLocaleLowerCase().includes(ql);
+    let tm=!q||norm(f.name).toLocaleLowerCase().includes(ql)||(f.type||'').toLocaleLowerCase().includes(ql)||matchMap.has(f.id);
     return pm&&tm&&(activeFilter==='all'||cat(f)===activeFilter);
   });
+
+  if(sortKey==='matches'&&q){
+    shown.sort((a,b)=>((matchMap.get(b.id)||[]).length-(matchMap.get(a.id)||[]).length)||cmpName(a,b));
+  }else{
+    shown.sort((SORTS[sortKey]||SORTS.added_desc)[1]);
+  }
 
   let host=$('files');
   host.replaceChildren();
@@ -137,27 +310,44 @@ async function render(){
     let info=document.createElement('div');info.className='fileinfo';
     let nm=document.createElement('div');nm.className='filename';nm.textContent=f.name;
     let m=document.createElement('div');m.className='meta';
-    m.textContent=`${fmt(f.size)} · ${f.type||'Unknown type'} · ${new Date(f.added).toLocaleDateString()}${f.extractedText?' · Text indexed':''}`;
+    m.textContent=`${fmt(f.size)} · ${f.type||'Unknown type'} · ${new Date(f.added).toLocaleDateString()}${f.extractedText?(f.indexMethod==='ocr'?' · OCR indexed':' · Text indexed'):''}`;
     let pl=document.createElement('div');pl.className='meta';
     pl.textContent='Research associations: '+projectNames(f);
     info.append(nm,m,pl);
 
-    if(q&&f.extractedText){
-      let s=excerpt(f.extractedText,q);
-      if(s){let sn=document.createElement('div');sn.className='snippet';sn.textContent=s;info.append(sn);}
+    const ms=matchMap.get(f.id);
+    if(q&&ms){
+      let sum=document.createElement('div');sum.className='meta';
+      sum.style.marginTop='6px';
+      const pgs=pageList(ms);
+      sum.textContent=(ms.length>=500?'500+':ms.length)+' match'+(ms.length===1?'':'es')+(pgs?' · Found on pages: '+pgs:'');
+      info.append(sum);
+      for(const x of ms.slice(0,LIST_MATCHES))info.append(matchCard(f,x,q,false));
+      if(ms.length>LIST_MATCHES){
+        let more=document.createElement('div');more.className='mmore';
+        more.textContent='+ '+(ms.length-LIST_MATCHES)+' more. Tap Open to see all.';
+        info.append(more);
+      }
     }
 
     let b=document.createElement('div');b.className='filebuttons';
     let open=document.createElement('button');
     open.className='secondary small';open.textContent='Open';open.onclick=()=>preview(f);
     b.append(open);
-    let canIndex=f.type==='application/pdf'||/\.pdf$/i.test(f.name)||(f.type||'').startsWith('text/')||/\.(txt|md|csv|json|html|xml)$/i.test(f.name)||cat(f)==='image';
+
+    let canIndex=isPdfFile(f)||(f.type||'').startsWith('text/')||/\.(txt|md|csv|json|html|xml)$/i.test(f.name)||cat(f)==='image';
     if(canIndex){
       let ix=document.createElement('button');
       ix.className='secondary small';
       ix.textContent=f.extractedText?'Re-index':'Smart index';
       ix.onclick=()=>indexText(f,ix);
       b.append(ix);
+    }
+    if(canIndex&&isPdfFile(f)){
+      let oc=document.createElement('button');
+      oc.className='secondary small';oc.textContent='Force OCR';
+      oc.onclick=()=>indexText(f,oc,true);
+      b.append(oc);
     }
 
     let assoc=document.createElement('details');
@@ -195,6 +385,7 @@ async function render(){
   }
 }
 
+/* ===== PDF.js loader ===== */
 async function pdfLib(){
   if(pdfjsPromise)return pdfjsPromise;
   pdfjsPromise=new Promise((resolve,reject)=>{
@@ -211,7 +402,8 @@ async function pdfLib(){
   });
   return pdfjsPromise;
 }
-/* ===== Hindi repair: PDFs that store ि in visual order ===== */
+
+/* ===== Hindi repair: PDFs that store the vowel sign i in visual order ===== */
 const DV_CONS='[\\u0915-\\u0939\\u0958-\\u095F]';
 const DV_CLUSTER=DV_CONS+'\\u093C?(?:\\u094D'+DV_CONS+'\\u093C?)*';
 const RE_I_MOVE=new RegExp('\\u093F('+DV_CLUSTER+')','g');
@@ -230,12 +422,13 @@ function oddChars(t){
   let m={};
   for(const ch of t){
     const c=ch.codePointAt(0);
-    if(c<0x250||(c>=0x900&&c<=0x97F)||(c>=0xA80&&c<=0xAFF)||(c>=0x2000&&c<=0x206F))continue;
+    if(c<0x250||(c>=0x900&&c<=0x97F)||(c>=0xA80&&c<=0xAFF)||(c>=0x2010&&c<=0x2026)||(c>=0x2030&&c<=0x203A))continue;
     m[c]=(m[c]||0)+1;
   }
   return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,6)
     .map(([c,n])=>'U+'+Number(c).toString(16).toUpperCase().padStart(4,'0')+'×'+n).join(' ');
 }
+
 async function extractPdf(blob){
   let lib=await pdfLib();
   let pdf=await lib.getDocument({data:await blob.arrayBuffer()}).promise;
@@ -243,7 +436,7 @@ async function extractPdf(blob){
   for(let p=1;p<=limit;p++){
     let page=await pdf.getPage(p);
     let c=await page.getTextContent();
-        let line=fixDevanagari(c.items.map(x=>(x.str||'')+(x.hasEOL?'\n':'')).join('')).trim();
+    let line=fixDevanagari(c.items.map(x=>(x.str||'')+(x.hasEOL?'\n':'')).join('')).trim();
     if(line){parts.push(`\n[Page ${p}]\n${line}`);count+=line.length;}
     processed=p;
     if(count>=1500000)break;
@@ -313,21 +506,22 @@ async function ocrImage(blob){
   return norm(r.data.text).trim();
 }
 
-async function indexText(f,btn){
+/* ===== Smart index ===== */
+async function indexText(f,btn,force=false){
   let old=btn.textContent;
   btn.disabled=true;btn.textContent='Indexing…';
   ocrCancel=false;
-  const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+  const isPdf=isPdfFile(f);
   const isImg=(f.type||'').startsWith('image/')||/\.(jpg|jpeg|png|webp)$/i.test(f.name);
   const isTxt=(f.type||'').startsWith('text/')||/\.(txt|md|csv|json|html|xml)$/i.test(f.name);
   $('status').textContent='Extracting '+f.name+' locally. Keep this page open.';
   try{
     let text='',method='text';
     if(isPdf){
-      let r=await extractPdf(f.blob);
-      text=r.text;
-      if(needsOcr(text,r.processed)){
-        $('status').textContent='No usable text found. Switching to OCR…';
+      let r=null;
+      if(!force){r=await extractPdf(f.blob);text=r.text;}
+      if(force||needsOcr(text,r.processed)){
+        $('status').textContent=force?'Forced OCR started…':'No usable text found. Switching to OCR…';
         btn.disabled=false;btn.textContent='Stop OCR';
         btn.onclick=()=>{ocrCancel=true;btn.disabled=true;btn.textContent='Stopping…';};
         let o=await ocrPdf(f.blob,f);
@@ -344,7 +538,8 @@ async function indexText(f,btn){
     if(!text.trim())throw Error('No text found, even with OCR.');
     f.extractedText=text;f.indexedAt=Date.now();f.indexMethod=method;
     await put(f);
-    $('status').textContent=(method==='ocr'?'OCR text':'Text')+' indexed locally. Search words from inside this document.';
+    let odd=oddChars(text);
+    $('status').textContent=(method==='ocr'?'OCR text':'Text')+' indexed locally.'+(odd?' Unknown characters: '+odd:'');
   }catch(e){
     $('status').textContent='Indexing failed: '+e.message;
   }finally{
@@ -352,14 +547,19 @@ async function indexText(f,btn){
   }
 }
 
+/* ===== Open / preview ===== */
 async function preview(f){
   $('previewTitle').textContent=f.name;
+  $('preview').style.maxHeight='92vh';
   let body=$('previewBody');body.replaceChildren();
   let url=URL.createObjectURL(f.blob);
+  const q=norm($('search').value.trim());
+  const pdf=isPdfFile(f);
+
   if((f.type||'').startsWith('image/')){
     let im=document.createElement('img');
     im.src=url;im.style.cssText='max-width:100%;max-height:60vh';body.append(im);
-  }else if(f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf')){
+  }else if(pdf){
     let a=document.createElement('a');
     a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Open PDF in browser';body.append(a);
   }else if((f.type||'').startsWith('text/')){
@@ -367,14 +567,39 @@ async function preview(f){
   }else{
     let p=document.createElement('p');p.textContent='Preview is not available for this file type.';body.append(p);
   }
+
+  if(q&&f.extractedText){
+    const ms=findMatches(f,q);
+    let h=document.createElement('div');h.className='mhead';
+    if(ms.length){
+      const pgs=pageList(ms);
+      h.textContent='Matches for “'+q+'”: '+(ms.length>=500?'500+':ms.length)+(pgs?' · pages '+pgs:'');
+      body.append(h);
+      for(const x of ms)body.append(matchCard(f,x,q,pdf));
+    }else{
+      h.textContent='No matches for “'+q+'” in the indexed text.';
+      body.append(h);
+    }
+  }
+
   if(f.extractedText){
-    let h=document.createElement('h3');h.textContent='Extracted text preview';
-    let p=document.createElement('pre');p.textContent=f.extractedText.slice(0,4000);
-    body.append(h,p);
+    let d=document.createElement('details');
+    d.style.marginTop='14px';
+    let s=document.createElement('summary');
+    s.textContent='Extracted text preview';
+    s.style.cssText='cursor:pointer;font-weight:750';
+    let p=document.createElement('pre');
+    p.textContent=f.extractedText.slice(0,4000);
+    d.append(s,p);
+    body.append(d);
   }
   $('preview').showModal();
 }
+$('preview').addEventListener('close',()=>{
+  if(pdfDocCache){try{pdfDocCache.doc.destroy()}catch(e){}pdfDocCache=null;}
+});
 
+/* ===== Import ===== */
 $('picker').onchange=async e=>{
   let n=0;
   for(let f of [...e.target.files]){
@@ -388,12 +613,15 @@ $('picker').onchange=async e=>{
   await render();
 };
 
-$('search').oninput=render;
+/* ===== Wiring ===== */
+let searchTimer;
+$('search').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(render,250);};
 $('projectFilter').onchange=render;
 $('createProject').onclick=createNewProject;
 $('projectName').addEventListener('keydown',e=>{if(e.key==='Enter')createNewProject();});
 document.querySelectorAll('.filter').forEach(b=>{b.onclick=()=>{activeFilter=b.dataset.filter;render();};});
 $('refresh').onclick=render;
+buildSort();
 
 (async()=>{
   try{
